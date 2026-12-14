@@ -94,6 +94,9 @@ class IntegrationTest(unittest.TestCase):
         self.assertIn('config: root.locksmithClockInstance?.config ?? { style: "expressive" }', updated)
         self.assertIn('property: "hostFieldShown"\n                        value: root.showPasswordField', updated)
         self.assertIn("yScale: root.locksmithPose?.[3] ?? 1", updated)
+        self.assertIn("yScale: root.locksmithClockScale.y", updated)
+        self.assertIn("anchors.topMargin: Theme.spacingS + root.locksmithClockOverhang", updated)
+        self.assertIn("Theme.spacingS + locksmithClockOverhang + belowField.implicitHeight", updated)
 
     def test_rejects_other_upstream_versions(self):
         with tempfile.TemporaryDirectory() as folder:

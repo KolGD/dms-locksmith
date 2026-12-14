@@ -72,6 +72,8 @@ Item {
     property bool closing: false
     property bool transitioning: false
     property var transitionFrom: [0, 0, 1, 1, 0, 1, 0, 0]
+    property point clockScaleFrom: Qt.point(1, 1)
+    property point clockScaleTo: Qt.point(1, 1)
     readonly property var widgetPose: {
         if (s.reduced || !transitioning)
             return fieldShown ? [0, 0, 1, 1, 0, 1, 0, 0] : [0, 0, 1, 1, 0, 0, 0, 0];
@@ -82,6 +84,11 @@ Item {
         return raw.map(function (v, i) {
             return Engine.mix(transitionFrom[i], v, transitionT);
         });
+    }
+    readonly property point clockScale: s.reduced || !transitioning ? Qt.point(1, 1) : transitionClockScale()
+    function transitionClockScale() {
+        const t = Engine.clamp(Engine.ease(transitionT, s), 0, 1);
+        return Qt.point(Engine.mix(clockScaleFrom.x, clockScaleTo.x, t), Engine.mix(clockScaleFrom.y, clockScaleTo.y, t));
     }
     readonly property var paintPose: externalFieldShown === null ? widgetPose : [0, 0, 1, 1, 0, 1, widgetPose[6], widgetPose[7]]
     property string reaction: ""
@@ -225,8 +232,13 @@ Item {
         if (!s?.openMotion)
             return;
         const from = transitioning ? transitionPose() : (open ? Engine.widget(0, s.openMotion, Catalog.motions, s, false) : [0, 0, 1, 1, 0, 1, 0, 0]);
+        const hiddenPose = Engine.widget(0, open ? s.openMotion : s.closeMotion, Catalog.motions, s, false);
+        const collapsedClock = Qt.point(Engine.clamp(Math.abs(hiddenPose[2]), 0, 1), Engine.clamp(Math.abs(hiddenPose[3]), 0, 1));
+        const fromClock = transitioning ? transitionClockScale() : open ? Qt.point(1, 1) : collapsedClock;
         transitionAnimation.stop();
         transitionFrom = from;
+        clockScaleFrom = fromClock;
+        clockScaleTo = open ? collapsedClock : Qt.point(1, 1);
         closing = !open;
         transitionT = 0;
         transitioning = !s.reduced;
@@ -293,6 +305,12 @@ Item {
         visible: (!root.fieldOnly || root.previewControls) && root.settings.idle !== "Пусто" && opacity > 0
         opacity: 1 - Engine.clamp(root.widgetPose[5], 0, 1)
         spacing: root.fieldOnly ? 4 : 8
+        transform: Scale {
+            origin.x: idleDisplay.width / 2
+            origin.y: idleDisplay.height / 2
+            xScale: root.clockScale.x
+            yScale: root.clockScale.y
+        }
         Timer {
             running: idleDisplay.visible && root.settings.idle === "Часы"
             interval: 60000 - root.clockTime.getTime() % 60000

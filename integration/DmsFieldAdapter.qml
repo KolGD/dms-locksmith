@@ -21,6 +21,7 @@ Item {
     property var hostFieldShown: null
     readonly property bool drivesHostTransition: true
     readonly property var hostFieldPose: visual.widgetPose
+    readonly property point hostClockScale: visual.clockScale
     readonly property bool canDrawMask: visual.canDrawMask
     // Measured from the left edge of DMS's native password viewport.
     readonly property real cursorX: visual.maskCursorX

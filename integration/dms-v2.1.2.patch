@@ -23,7 +23,7 @@
      readonly property bool contained: style === "pill" || style === "expressive"
      readonly property bool dots: style === "dots"
      readonly property bool ring: style === "ring"
-@@ -36,10 +39,95 @@
+@@ -36,10 +39,99 @@
      readonly property string morphShape: morphShapes[passwordBuffer.length % morphShapes.length]
      readonly property real ringSize: LockMetrics.fieldHeight * 2.5
      readonly property real ringStroke: Theme.spacingS
@@ -40,6 +40,10 @@
 +    readonly property int locksmithAutoHideSeconds: locksmithHideUntilTyping ? (locksmithLoader.item?.autoHideSeconds ?? 0) : 0
 +    readonly property bool locksmithAnimated: locksmithHideUntilTyping && (locksmithLoader.item?.drivesHostTransition ?? false)
 +    readonly property var locksmithPose: locksmithAnimated ? locksmithLoader.item?.hostFieldPose : null
++    readonly property point locksmithClockScale: locksmithAnimated ? (locksmithLoader.item?.hostClockScale ?? Qt.point(1, 1)) : Qt.point(1, 1)
++    readonly property real locksmithClockOverhang: locksmithClock.active
++        ? Math.max(0, locksmithClock.y + locksmithClock.height * (1 + locksmithClockScale.y) / 2 - passwordLayout.y - passwordLayout.height)
++        : 0
 +    readonly property var locksmithClockInstance: SettingsData.lockWidgetInstance("desktopClock")
 +    readonly property var locksmithDateInstance: SettingsData.lockWidgetInstance("lockDate")
 +    property bool locksmithDismissed: false
@@ -119,7 +123,7 @@
          const grew = passwordBuffer.length > typedCount;
          typedCount = passwordBuffer.length;
          if (!grew || demoMode)
-@@ -64,7 +152,11 @@
+@@ -64,10 +156,14 @@
      readonly property string pamState: lockHost?.pamState ?? ""
      readonly property string passwordBuffer: lockHost?.passwordBuffer ?? ""
  
@@ -131,8 +135,12 @@
 +    implicitWidth: ring ? ringSize : Math.min(locksmithRowWidth, (lockHost?.width ?? locksmithRowWidth) - Theme.spacingXL * 2)
      implicitHeight: passwordLayout.implicitHeight
      // Feedback and the caps lock warning hang below the box so centring the box centres the field.
-     readonly property real bottomOverflow: Theme.spacingS + Math.max(capsLockRow.implicitHeight, authFeedbackText.height)
-@@ -144,7 +236,11 @@
+-    readonly property real bottomOverflow: Theme.spacingS + Math.max(capsLockRow.implicitHeight, authFeedbackText.height)
++    readonly property real bottomOverflow: Theme.spacingS + locksmithClockOverhang + belowField.implicitHeight
+ 
+     function encodeFileUrl(path) {
+         if (!path)
+@@ -144,7 +240,11 @@
          enabled: root.lockHost !== null
  
          function onAuthFailed() {
@@ -145,7 +153,7 @@
              passwordBox.showPassword = false;
              passwordField.clear();
          }
-@@ -335,12 +431,14 @@
+@@ -335,12 +435,14 @@
              LayoutMirroring.childrenInherit: true
              spacing: Theme.spacingM
              Layout.fillWidth: true
@@ -163,7 +171,7 @@
                  imageSource: {
                      if (PortalService.profileImage === "")
                          return "";
-@@ -349,7 +447,7 @@
+@@ -349,7 +451,7 @@
                      return PortalService.profileImage;
                  }
                  fallbackIcon: "material:person"
@@ -172,7 +180,7 @@
              }
  
              Rectangle {
-@@ -358,28 +456,47 @@
+@@ -358,28 +460,47 @@
                  property bool showPassword: false
                  property real errorOffset: 0
                  readonly property bool focusRingShown: passwordField.activeFocus && Theme.focusRingWidth > 0
@@ -225,7 +233,7 @@
                      NumberAnimation {
                          duration: LockMetrics.effectsDuration
                          easing.type: Easing.BezierSpline
-@@ -409,6 +526,72 @@
+@@ -409,6 +530,72 @@
                      }
                  }
  
@@ -298,7 +306,7 @@
                  Item {
                      id: dotViewport
                      anchors.left: parent.left
-@@ -474,6 +657,7 @@
+@@ -474,6 +661,7 @@
                      anchors.leftMargin: root.morph ? Theme.spacingS : Theme.spacingM
                      anchors.verticalCenter: parent.verticalCenter
                      visible: !root.dots && !root.ring && !root.minimal
@@ -306,7 +314,7 @@
                      width: !visible ? 0 : (root.morph ? LockMetrics.fieldHeight - Theme.spacingS * 2 : Theme.iconSizeSmall)
                      height: root.morph ? width : Theme.iconSizeSmall
  
-@@ -521,11 +705,18 @@
+@@ -521,11 +709,18 @@
                          running: visible
                      }
  
@@ -326,7 +334,7 @@
                          name: {
                              if (!root.pam)
                                  return "lock";
-@@ -622,8 +813,11 @@
+@@ -622,8 +817,11 @@
                          if (deleteSelection())
                              return;
                          clampCursorPosition();
@@ -340,7 +348,7 @@
                          const pos = cursorPosition;
                          root.lockHost.passwordEdited(text.slice(0, pos - 1) + text.slice(pos));
                          cursorPosition = pos - 1;
-@@ -724,6 +918,10 @@
+@@ -724,6 +922,10 @@
                          }
  
                          if (event.key === Qt.Key_Escape) {
@@ -351,7 +359,7 @@
                              if (keyboardController.isKeyboardActive) {
                                  keyboardController.hide();
                                  event.accepted = true;
-@@ -798,6 +996,11 @@
+@@ -798,6 +1000,11 @@
                          switch (event.key) {
                          case Qt.Key_Return:
                          case Qt.Key_Enter:
@@ -363,7 +371,7 @@
                              accepted();
                              event.accepted = true;
                              return;
-@@ -906,6 +1109,8 @@
+@@ -906,6 +1113,8 @@
                              return "";
                          if (root.pam.authPromptText !== "")
                              return root.pam.authPromptText;
@@ -372,7 +380,7 @@
                          return I18n.tr("Password", "lock screen password field placeholder") + "…";
                      }
                      color: {
-@@ -1005,6 +1210,9 @@
+@@ -1005,6 +1214,9 @@
                          font.pixelSize: passwordBox.showPassword ? Theme.fontSizeMedium : (root.contained ? Theme.fontSizeLarge : Theme.fontSizeXLarge)
                          opacity: (root.demoMode || root.passwordBuffer.length > 0) ? 1 : 0
  
@@ -382,7 +390,7 @@
                          onTextChanged: {
                              cursorPosition = passwordField.cursorPosition;
                              if (passwordField.allSelected)
-@@ -1026,8 +1234,11 @@
+@@ -1026,8 +1238,11 @@
                      DTextCursor {
                          id: passwordCursor
  
@@ -395,7 +403,7 @@
                          height: passwordDisplay.cursorRectangle.height
                          shown: !root.demoMode && root.showPasswordField && !root.ring && passwordField.activeFocus && !(root.pam?.authBusy ?? false) && !(root.pam?.u2fPending ?? false) && !root.unlocking
  
-@@ -1052,7 +1263,14 @@
+@@ -1052,7 +1267,14 @@
                      anchors.right: virtualKeyboardButton.visible ? virtualKeyboardButton.left : (securityKeyButton.visible ? securityKeyButton.left : (enterButton.visible ? enterButton.left : (loadingSpinner.visible ? loadingSpinner.left : parent.right)))
                      anchors.rightMargin: 0
                      anchors.verticalCenter: parent.verticalCenter
@@ -411,7 +419,7 @@
                      buttonSize: Theme.buttonHeightXS
                      visible: !root.demoMode && !root.ring && !root.minimal && root.passwordBuffer.length > 0 && !(root.pam?.authBusy ?? false) && !root.unlocking
                      enabled: visible
-@@ -1067,7 +1285,14 @@
+@@ -1067,7 +1289,14 @@
                      anchors.right: enterButton.visible ? enterButton.left : (loadingSpinner.visible ? loadingSpinner.left : parent.right)
                      anchors.rightMargin: 0
                      anchors.verticalCenter: parent.verticalCenter
@@ -427,7 +435,7 @@
                      buttonSize: Theme.buttonHeightXS
                      visible: root.canStartSecurityKeyUnlock() && !root.ring
                      enabled: visible && root.showPasswordField
-@@ -1078,6 +1303,8 @@
+@@ -1078,6 +1307,8 @@
                  LockActionButton {
                      id: virtualKeyboardButton
                      Keys.onEscapePressed: {
@@ -436,7 +444,7 @@
                          keyboardController.hide();
                          passwordField.forceActiveFocus();
                      }
-@@ -1089,10 +1316,17 @@
+@@ -1089,10 +1320,17 @@
                      anchors.right: securityKeyButton.visible ? securityKeyButton.left : (enterButton.visible ? enterButton.left : (loadingSpinner.visible ? loadingSpinner.left : parent.right))
                      anchors.rightMargin: securityKeyButton.visible || enterButton.visible ? 0 : Theme.spacingS
                      anchors.verticalCenter: parent.verticalCenter
@@ -457,7 +465,7 @@
                      onClicked: {
                          if (keyboardController.isKeyboardActive)
                              keyboardController.hide();
-@@ -1111,12 +1345,18 @@
+@@ -1111,12 +1349,18 @@
                      height: Theme.iconSize
                      visible: !root.demoMode && !root.ring && !root.morph && ((root.pam?.authBusy ?? false) || root.unlocking)
  
@@ -477,7 +485,7 @@
  
                          opacity: root.unlocking ? 1 : 0
                          Behavior on opacity {
-@@ -1133,7 +1373,7 @@
+@@ -1133,7 +1377,7 @@
                          size: Theme.iconSize
                          contained: root.style === "expressive"
                          color: root.style === "expressive" ? Theme.onPrimaryContainer : root.accentColor
@@ -486,7 +494,7 @@
                          running: visible
                      }
                  }
-@@ -1147,7 +1387,14 @@
+@@ -1147,7 +1391,14 @@
                      anchors.right: parent.right
                      anchors.rightMargin: Theme.spacingXXS
                      anchors.verticalCenter: parent.verticalCenter
@@ -502,14 +510,30 @@
                      buttonSize: Theme.buttonHeightXS
                      visible: !root.ring && !root.minimal && (root.demoMode || (!(root.pam?.authBusy ?? false) && !root.unlocking && !(root.pam?.u2fPending ?? false)))
                      enabled: !root.demoMode && root.showPasswordField
-@@ -1237,6 +1484,33 @@
+@@ -1179,7 +1430,7 @@
+     Column {
+         id: belowField
+         anchors.top: passwordLayout.bottom
+-        anchors.topMargin: Theme.spacingS
++        anchors.topMargin: Theme.spacingS + root.locksmithClockOverhang
+         width: Math.max(parent.width, LockMetrics.passwordRowWidth)
+         x: (parent.width - width) / 2
+         spacing: Theme.spacingXS
+@@ -1237,6 +1488,40 @@
          }
      }
  
 +    Loader {
++        id: locksmithClock
 +        anchors.centerIn: parent
 +        opacity: 1 - passwordBox.opacity
 +        active: root.locksmithHideUntilTyping && opacity > 0
++        transform: Scale {
++            origin.x: locksmithClock.width / 2
++            origin.y: locksmithClock.height / 2
++            xScale: root.locksmithClockScale.x
++            yScale: root.locksmithClockScale.y
++        }
 +        sourceComponent: Column {
 +            spacing: Theme.spacingS
 +

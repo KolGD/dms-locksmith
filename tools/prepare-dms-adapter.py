@@ -363,7 +363,7 @@ def clock_auth_widget(source):
 
 """ + anchor, 1)
 
-def patched(source):
+def motion_auth_widget(source):
     source = clock_auth_widget(source)
     source = source.replace(
         'import qs.Widgets as Widgets\n',
@@ -463,6 +463,44 @@ def patched(source):
         1,
     )
 
+def patched(source):
+    source = motion_auth_widget(source)
+    source = source.replace(
+        '    readonly property var locksmithPose: locksmithAnimated ? locksmithLoader.item?.hostFieldPose : null',
+        '''    readonly property var locksmithPose: locksmithAnimated ? locksmithLoader.item?.hostFieldPose : null
+    readonly property point locksmithClockScale: locksmithAnimated ? (locksmithLoader.item?.hostClockScale ?? Qt.point(1, 1)) : Qt.point(1, 1)
+    readonly property real locksmithClockOverhang: locksmithClock.active
+        ? Math.max(0, locksmithClock.y + locksmithClock.height * (1 + locksmithClockScale.y) / 2 - passwordLayout.y - passwordLayout.height)
+        : 0''',
+        1,
+    ).replace(
+        '    readonly property real bottomOverflow: Theme.spacingS + Math.max(capsLockRow.implicitHeight, authFeedbackText.height)',
+        '    readonly property real bottomOverflow: Theme.spacingS + locksmithClockOverhang + belowField.implicitHeight',
+        1,
+    ).replace(
+        '        id: belowField\n        anchors.top: passwordLayout.bottom\n        anchors.topMargin: Theme.spacingS',
+        '        id: belowField\n        anchors.top: passwordLayout.bottom\n        anchors.topMargin: Theme.spacingS + root.locksmithClockOverhang',
+        1,
+    )
+    return source.replace(
+        '''    Loader {
+        anchors.centerIn: parent
+        opacity: 1 - passwordBox.opacity
+        active: root.locksmithHideUntilTyping && opacity > 0''',
+        '''    Loader {
+        id: locksmithClock
+        anchors.centerIn: parent
+        opacity: 1 - passwordBox.opacity
+        active: root.locksmithHideUntilTyping && opacity > 0
+        transform: Scale {
+            origin.x: locksmithClock.width / 2
+            origin.y: locksmithClock.height / 2
+            xScale: root.locksmithClockScale.x
+            yScale: root.locksmithClockScale.y
+        }''',
+        1,
+    )
+
 def patched_service(source):
     anchor = '    readonly property var log: Log.scoped("PluginService")\n'
     return source.replace(anchor, anchor + '    readonly property int locksmithFieldAdapterVersion: 2\n', 1)
@@ -501,7 +539,7 @@ def main():
     layer = args.source / LAYER_REL if args.source.is_dir() else path.with_name("WidgetEditLayer.qml")
     inputs = []
     for src, rel, expected, transform, previous in (
-        (path, REL, EXPECTED, patched, (legacy_auth_widget, idle_auth_widget, clock_auth_widget)),
+        (path, REL, EXPECTED, patched, (legacy_auth_widget, idle_auth_widget, clock_auth_widget, motion_auth_widget)),
         (service, SERVICE_REL, SERVICE_EXPECTED, patched_service, ()),
         (screen, SCREEN_REL, SCREEN_EXPECTED, patched_lock_screen, ()),
         (layer, LAYER_REL, LAYER_EXPECTED, patched_widget_layer, ()),

@@ -247,6 +247,7 @@ Item {
             const doc = Engine.fresh(Catalog);
             doc.appearance.openMotion = "GNOME Dialog";
             doc.appearance.openTime = 140;
+            doc.appearance.closeMotion = "GNOME Dialog";
             PluginService.savePluginData("locksmith", "document", doc);
             adapter.hostFieldShown = false;
             verify(!visual.transitioning);
@@ -256,9 +257,18 @@ Item {
             verify(visual.transitioning);
             compare(adapter.hostFieldPose[3], 0.025);
             compare(visual.paintPose[3], 1);
+            compare(adapter.hostClockScale.y, 1);
+            visual.transitionT = 0.25;
+            verify(adapter.hostClockScale.y > 0.025 && adapter.hostClockScale.y < 1);
             tryCompare(visual, "transitioning", false);
             compare(adapter.hostFieldPose[3], 1);
             compare(adapter.hostFieldPose[5], 1);
+            adapter.hostFieldShown = false;
+            compare(adapter.hostClockScale.y, 0.025);
+            visual.transitionT = 0.25;
+            verify(adapter.hostClockScale.y > 0.025 && adapter.hostClockScale.y < 1);
+            tryCompare(visual, "transitioning", false);
+            compare(adapter.hostClockScale.y, 1);
             adapter.hostFieldShown = null;
         }
         function test_nativeStatusMarkRespectsReducedMotion() {
