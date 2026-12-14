@@ -1,0 +1,1153 @@
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Locksmith Labs</title><style>body{margin:0;padding:12px;background:#14131c}#locksmith-labs{max-width:1024px;margin:auto}</style></head>
+<body>
+<div id="locksmith-labs" lang="ru">
+<style>
+#locksmith-labs{color-scheme:dark;font:14px/1.45 system-ui,sans-serif;color:#eeecf6}
+#locksmith-labs *{box-sizing:border-box}
+#locksmith-labs [hidden]{display:none!important}
+#locksmith-labs .ls-app{background:#15141d;border:1px solid #343142;border-radius:20px;overflow:hidden}
+#locksmith-labs header{padding:17px 19px 11px;display:flex;align-items:center;gap:10px;background:#191822}
+#locksmith-labs h2,#locksmith-labs h3{font:600 1rem system-ui;margin:0}
+#locksmith-labs header span{width:12px;height:12px;border:3px solid #beaaff;border-radius:4px;transform:rotate(45deg)}
+#locksmith-labs nav{padding:0 13px 10px;display:flex;gap:4px;flex-wrap:wrap;background:#191822;border-bottom:1px solid #343142}
+#locksmith-labs button,#locksmith-labs select,#locksmith-labs input[type=number]{color:inherit;font:inherit;border:1px solid #494457;background:#252330;border-radius:8px;min-height:35px;padding:5px 9px}
+#locksmith-labs button{cursor:pointer}
+#locksmith-labs button:hover{background:#383249}
+#locksmith-labs nav button{background:transparent;border-color:transparent;color:#c6bfd4}
+#locksmith-labs button[aria-pressed=true],#locksmith-labs button.ls-primary{background:#d1bfff;color:#211735;border-color:#d1bfff}
+#locksmith-labs .ls-layout{padding:13px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:13px;align-items:start}
+#locksmith-labs .ls-stage{height:294px;border-radius:12px;position:relative;display:grid;place-items:center;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 65% 105%,#403068,transparent 64%),radial-gradient(ellipse at 14% 18%,#292851,transparent 68%),#131322;border:1px solid #38334b}
+#locksmith-labs .ls-stage:before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#c8b8fa 1px,transparent 1.4px) 3px 4px/19px 19px;opacity:.13;z-index:-1}
+#locksmith-labs .ls-screen-button{position:absolute;inset:0;background:transparent;border:0;padding:0;border-radius:12px;z-index:-1}
+#locksmith-labs .ls-screen-button:hover{background:transparent}
+#locksmith-labs .ls-screen-button:focus-visible{outline:2px solid #d1bfff;outline-offset:-4px}
+#locksmith-labs .ls-widget,#locksmith-labs .ls-idle{grid-area:1/1}
+#locksmith-labs .ls-idle{display:grid;justify-items:center;pointer-events:none;color:#f4edff}
+#locksmith-labs .ls-idle strong{font-size:51px;line-height:1.05;font-weight:500;letter-spacing:-.06em}
+#locksmith-labs .ls-idle small{font-size:12px;color:#d1c5e6;margin-top:9px}
+#locksmith-labs .ls-widget{position:relative;display:grid;justify-items:center;gap:8px;width:var(--width,280px);max-width:calc(100% - 26px);pointer-events:none}
+#locksmith-labs .ls-avatar{display:grid;place-items:center;width:var(--avatar,45px);aspect-ratio:1;background:#6d52a2;border:1px solid #c2a9ff80;border-radius:50%;color:#fff;letter-spacing:.08em}
+#locksmith-labs .ls-field{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:var(--height,52px);padding:5px 12px;color:#fff}
+#locksmith-labs .ls-backdrop{position:absolute;inset:0;z-index:-1;background:var(--field-bg,#332a4a);border:var(--stroke,1px) solid var(--line,#9a82c3);border-radius:var(--radius,26px);opacity:calc(var(--alpha,.94) * var(--layer-alpha,1))}
+#locksmith-labs .ls-slots{position:relative;flex:1;min-width:0;min-height:30px;display:flex;align-items:center;justify-content:center;gap:var(--gap,6px)}
+#locksmith-labs .ls-placeholder,#locksmith-labs .ls-hint{color:#d3c8e5;font-size:12px}
+#locksmith-labs .ls-placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#locksmith-labs .ls-icon{font-size:16px;line-height:1}
+#locksmith-labs .ls-submit{pointer-events:auto;min-width:32px;min-height:30px;padding:2px 6px;border-radius:12px;background:#b69de544}
+#locksmith-labs [data-style="Terminal"] .ls-field{font-family:ui-monospace,monospace;color:#8ef9b6}
+#locksmith-labs [data-style="Split Capsule"] .ls-field{padding-right:2px}
+#locksmith-labs [data-style="Split Capsule"] .ls-backdrop{right:42px}
+#locksmith-labs [data-style="Split Capsule"] .ls-submit{border-radius:50%;background:#8269ac}
+#locksmith-labs [data-style="Fragments"] .ls-field{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#locksmith-labs [data-style="Circular"] .ls-avatar{border:3px solid #c4a7f3;box-shadow:0 0 0 5px #b197d933}
+#locksmith-labs [data-style="Waveform"] .ls-dot:nth-of-type(3n) svg{height:70%}
+#locksmith-labs [data-style="Waveform"] .ls-dot:nth-of-type(3n + 1) svg{height:135%}
+#locksmith-labs [data-style="Ultra Minimal"] .ls-slots{border-bottom:1px solid #b39acc73}
+#locksmith-labs [data-style="Sci-Fi HUD"] .ls-backdrop{clip-path:polygon(0 0,94% 0,100% 29%,100% 100%,5% 100%,0 70%)}
+#locksmith-labs [data-style="Graphite Underline"] .ls-backdrop{border:0;border-bottom:2px solid var(--line)}
+#locksmith-labs [data-style="Graphite Underline"] .ls-slots{justify-content:flex-start;padding-left:7px}
+#locksmith-labs [data-style="Frost Frame"] .ls-backdrop{border-style:double;box-shadow:inset 0 0 17px #e5f8ff38,0 8px 23px #abd7fe26}
+#locksmith-labs [data-style="Frost Frame"] .ls-avatar{border-radius:14px;background:#a0c9dc;color:#162c49}
+#locksmith-labs [data-style="Carbon Rail"] .ls-backdrop{background-image:repeating-linear-gradient(115deg,transparent 0 5px,#ffffff09 5px 7px)}
+#locksmith-labs [data-style="Carbon Rail"] .ls-submit{border-radius:3px;background:#dee1e4;color:#1b2024}
+#locksmith-labs [data-style="Bento Lock"]{grid-template-columns:auto minmax(0,1fr);align-items:center}
+#locksmith-labs [data-style="Bento Lock"] .ls-avatar{grid-row:1;width:56px;border-radius:19px;background:#e4a7b9;color:#321a2b}
+#locksmith-labs [data-style="Bento Lock"] .ls-hint{grid-column:2}
+#locksmith-labs [data-style="Solar Dial"] .ls-avatar{width:60px;border:4px double #fbbd65;background:#432724;color:#ffe0a5;box-shadow:0 0 21px #f58d5963}
+#locksmith-labs [data-style="Solar Dial"] .ls-field{padding-inline:19px}
+#locksmith-labs [data-style="Solar Dial"] .ls-backdrop{border-inline-color:transparent}
+#locksmith-labs [data-style="Paper Key"] .ls-avatar,#locksmith-labs [data-style="Paper Key"] .ls-field{grid-row:1}
+#locksmith-labs [data-style="Paper Key"]{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0}
+#locksmith-labs [data-style="Paper Key"] .ls-field{grid-column:1;color:#453a2d}
+#locksmith-labs [data-style="Paper Key"] .ls-avatar{grid-column:2;width:52px;border-radius:0 9px 9px 0;border:0;border-left:2px dashed #81664a;background:#c7aa7e;color:#35291f}
+#locksmith-labs [data-style="Paper Key"] .ls-placeholder{color:#5e5141}
+#locksmith-labs [data-style="Amber CRT"] .ls-field,#locksmith-labs [data-style="Signal Tape"] .ls-field{font-family:ui-monospace,monospace;color:var(--ink)}
+#locksmith-labs [data-style="Amber CRT"] .ls-backdrop{background-image:repeating-linear-gradient(0deg,transparent 0 3px,#ffbd5f16 3px 4px);box-shadow:0 0 19px #ed982335}
+#locksmith-labs [data-style="Amber CRT"] .ls-slots{justify-content:flex-start}
+#locksmith-labs [data-style="Porcelain"] .ls-field{color:#2a3553}
+#locksmith-labs [data-style="Porcelain"] .ls-placeholder{color:#43516f}
+#locksmith-labs [data-style="Porcelain"] .ls-submit{background:#354469;color:#f6f9ff;border-color:#354469;border-radius:50%}
+#locksmith-labs [data-style="Redline"] .ls-backdrop{border-left:6px solid var(--line);clip-path:polygon(0 0,96% 0,100% 24%,100% 100%,0 100%)}
+#locksmith-labs [data-style="Redline"] .ls-icon{order:4;color:var(--ink)}
+#locksmith-labs [data-style="Velvet Ribbon"] .ls-backdrop{clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%);background-image:linear-gradient(0deg,#0005,transparent 48%,#fff2 51%,transparent 60%)}
+#locksmith-labs [data-style="Velvet Ribbon"] .ls-hint{grid-row:1;font-family:Georgia,serif;color:#f4c0d5}
+#locksmith-labs [data-style="Prism"] .ls-backdrop{clip-path:polygon(8% 0,91% 0,100% 48%,93% 100%,8% 100%,0 48%);background-image:conic-gradient(from 90deg at 48% 52%,#d36b8d38,#4edac640,#576cf386,#d36b8d38)}
+#locksmith-labs [data-style="Prism"] .ls-submit{margin-right:12px;background:#4e4274}
+#locksmith-labs [data-style="Copper Relay"] .ls-field{min-height:var(--height);padding-left:28px}
+#locksmith-labs [data-style="Copper Relay"] .ls-backdrop{border-block-width:3px;box-shadow:inset 0 5px 9px #c18c6644}
+#locksmith-labs [data-style="Copper Relay"] .ls-icon{position:absolute;left:-10px;border:1px solid var(--line);background:#442b26;border-radius:50%;width:31px;height:31px;display:grid;place-items:center;color:var(--ink)}
+#locksmith-labs [data-style="Ice Shards"] .ls-backdrop{clip-path:polygon(5% 6%,89% 0,100% 29%,96% 91%,8% 100%,0 66%);background-image:linear-gradient(121deg,#72aedc72 28%,transparent 29% 59%,#bfe9f336 60% 77%,transparent 78%)}
+#locksmith-labs [data-style="Ice Shards"] .ls-dot:nth-of-type(even) svg{height:76%;align-self:end}
+#locksmith-labs [data-style="Signal Tape"] .ls-backdrop{border-style:dashed;border-inline:0;background-image:linear-gradient(0deg,#ffffff12 1px,transparent 1px);background-size:100% 5px}
+#locksmith-labs [data-style="Signal Tape"] .ls-submit{min-width:42px;border-radius:0;background:#baf488;color:#1b3021}
+#locksmith-labs [data-style="Keyhole"] .ls-avatar{width:42px;border-radius:50% 50% 38% 38%;background:#b69dff;color:#271945}
+#locksmith-labs [data-style="Keyhole"] .ls-field{width:89%;padding-inline:17px}
+#locksmith-labs [data-style="Keyhole"] .ls-backdrop{border-radius:var(--radius) var(--radius) 6px 6px;box-shadow:0 -8px 0 -5px #ad93ed80}
+#locksmith-labs [data-style="Pearl Stack"] .ls-field{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;padding:10px 12px;gap:4px}
+#locksmith-labs [data-style="Pearl Stack"] .ls-slots{width:100%}
+#locksmith-labs [data-style="Pearl Stack"] .ls-submit{width:72%;background:#e2bad9;color:#432b52;border-radius:20px}
+#locksmith-labs .ls-wallpaper{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;pointer-events:none;filter:brightness(.72)}
+#locksmith-labs .ls-stage[data-wall=Forest]{background:radial-gradient(ellipse at 70% 90%,#357c64,transparent 65%),radial-gradient(ellipse at 10% 10%,#254e66,transparent 68%),#111f28}
+#locksmith-labs .ls-stage[data-wall=Ember]{background:radial-gradient(ellipse at 10% 90%,#91442d,transparent 68%),radial-gradient(ellipse at 80% 18%,#713e63,transparent 65%),#241a2c}
+#locksmith-labs .ls-stage[data-wall=Glacier]{background:radial-gradient(ellipse at 68% 0%,#668dab,transparent 70%),radial-gradient(ellipse at 0% 100%,#395e8b,transparent 68%),#192a46}
+#locksmith-labs .ls-stage[data-wall=Custom]{background:#1b192b}
+#locksmith-labs .ls-widget[data-pill="true"] .ls-backdrop{overflow:hidden}
+#locksmith-labs .ls-widget[data-pill="true"] .ls-backdrop::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--pill-a),var(--pill-b) 44%,var(--pill-c)) no-repeat;background-size:210% 100%;background-position:var(--ls-pill-position,50%) 50%;transition:background-position var(--pill-time,130ms) cubic-bezier(.2,.75,.22,1)}
+#locksmith-labs .ls-widget[data-reduced="true"] .ls-backdrop::before{transition:none}
+#locksmith-labs .ls-widget[data-palette="true"] .ls-field,#locksmith-labs .ls-widget[data-palette="true"] .ls-placeholder{color:var(--ink)}
+#locksmith-labs .ls-widget[data-palette="true"] .ls-avatar,#locksmith-labs .ls-widget[data-palette="true"] .ls-submit{background:var(--line);color:#1b1726}
+#locksmith-labs .ls-event{position:absolute;inset:0;pointer-events:none;opacity:0;border-radius:var(--radius);z-index:10}
+#locksmith-labs .ls-event[data-kind=error]{background:#ee466036;box-shadow:inset 0 0 0 2px #ff6a82,0 0 18px #ff648c8a}
+#locksmith-labs .ls-event[data-kind=wait]{background:linear-gradient(90deg,transparent,var(--line),transparent)}
+#locksmith-labs .ls-event[data-kind=empty]{box-shadow:inset 0 0 0 1px var(--line),0 0 13px var(--line)}
+#locksmith-labs .ls-palette{display:flex;gap:5px;margin-top:10px}
+#locksmith-labs .ls-palette i{height:16px;flex:1;border-radius:4px;border:1px solid #ffffff38}
+#locksmith-labs input[type=file]{max-width:100%;font:inherit}
+#locksmith-labs .ls-notices{font-size:12px;color:#d3c8e5}
+#locksmith-labs .ls-dot{position:relative;flex:0 1 var(--slot,23px);width:var(--slot,23px);min-width:0;height:var(--slot,23px);display:grid;place-items:center}
+#locksmith-labs .ls-dot svg,#locksmith-labs .ls-dot i{grid-area:1/1;width:100%;height:100%;overflow:visible}
+#locksmith-labs .ls-dot svg{color:var(--ink,#eee2ff);z-index:1}
+#locksmith-labs .ls-dot i{display:block;color:var(--ink,#eee2ff)}
+#locksmith-labs .ls-dot[data-bg=Капсула] i{background:color-mix(in srgb,currentColor 23%,transparent);border-radius:9px}
+#locksmith-labs .ls-dot[data-bg=Обводка] i{border:1px solid color-mix(in srgb,currentColor 60%,transparent);border-radius:50%}
+#locksmith-labs .ls-dot[data-bg=Стекло] i{border:1px solid #ffffff44;border-radius:6px;background:linear-gradient(145deg,#ffffff4a,#ffffff0c)}
+#locksmith-labs .ls-dot[data-bg=Градиент] i{border-radius:8px;background:linear-gradient(140deg,#c0a6ff99,#6555cd22)}
+#locksmith-labs .ls-dot[data-bg=Свечение] i{border-radius:50%;box-shadow:0 0 10px currentColor;background:#ad8dff65}
+#locksmith-labs .ls-dot[data-bg=Импульс] i{border:2px solid #c1a5ff;border-radius:50%;background:#be9dff30}
+#locksmith-labs .ls-dot[data-bg] i{opacity:var(--tile-alpha);scale:var(--tile-scale)}
+#locksmith-labs .ls-dot[data-bg]:not([data-bg="Без подложки"]) i{border:var(--tile-stroke) solid color-mix(in srgb,var(--tile-ink) 64%,transparent)}
+#locksmith-labs .ls-dot[data-bg=Плашка] i{background:var(--tile-ink);border:var(--tile-stroke) solid #ffffff80;border-radius:5px}
+#locksmith-labs .ls-dot[data-bg=Ромб] i{background:linear-gradient(145deg,var(--tile-ink),var(--tile-alt));rotate:45deg;scale:calc(var(--tile-scale) * .76);border-radius:4px;border-style:solid}
+#locksmith-labs .ls-dot[data-bg=Капсула] i{background:color-mix(in srgb,var(--tile-ink) 53%,transparent)}
+#locksmith-labs .ls-dot[data-bg=Матовый] i{background:repeating-linear-gradient(135deg,var(--tile-ink) 0 3px,var(--tile-alt) 3px 5px);border-radius:6px;border-style:solid}
+#locksmith-labs .ls-dot[data-bg=Стекло] i{background:linear-gradient(145deg,color-mix(in srgb,var(--tile-ink) 60%,#ffffff2a),#ffffff10)}
+#locksmith-labs .ls-dot[data-bg=Градиент] i{background:linear-gradient(145deg,var(--tile-ink),var(--tile-alt))}
+#locksmith-labs .ls-dot[data-bg=Свечение] i{color:var(--tile-ink);background:color-mix(in srgb,var(--tile-ink) 50%,transparent)}
+#locksmith-labs .ls-dot[data-bg=Импульс] i{border-color:var(--tile-ink);background:color-mix(in srgb,var(--tile-ink) 40%,transparent)}
+#locksmith-labs .ls-dot[data-tile-shape="Круг"] i{border-radius:50%;rotate:none;scale:var(--tile-scale)}
+#locksmith-labs .ls-dot[data-tile-shape="Квадрат"] i{border-radius:3px;rotate:none;scale:var(--tile-scale)}
+#locksmith-labs .ls-dot[data-tile-shape="Ромб"] i{border-radius:3px;rotate:45deg;scale:calc(var(--tile-scale) * .76)}
+#locksmith-labs .ls-dot[data-tile-shape="Овал"] i{border-radius:999px;rotate:none;scale:var(--tile-scale) calc(var(--tile-scale) * .67)}
+#locksmith-labs .ls-dot.ls-ghost{position:absolute;margin:0;pointer-events:none}
+#locksmith-labs .ls-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}
+#locksmith-labs .ls-readout{color:#c6bdd7;margin:7px 0 0;min-height:20px}
+#locksmith-labs .ls-panel{padding:13px;background:#1d1b27;border:1px solid #353143;border-radius:12px;min-width:0}
+#locksmith-labs .ls-panel h3{margin:0 0 10px}
+#locksmith-labs .ls-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#locksmith-labs .ls-control{display:grid;gap:4px;min-width:0;align-content:start}
+#locksmith-labs .ls-control span{display:flex;justify-content:space-between;gap:3px;color:#ded7eb}
+#locksmith-labs output{font-variant-numeric:tabular-nums;color:#d6c5ff;white-space:nowrap}
+#locksmith-labs select{width:100%;min-width:0}
+#locksmith-labs input[type=range]{accent-color:#c7afff;width:100%;min-width:0;margin:3px 0}
+#locksmith-labs input[type=color]{width:100%;height:35px;background:#252330;border:1px solid #494457;border-radius:8px}
+#locksmith-labs input[type=checkbox]{accent-color:#c7afff}
+#locksmith-labs .ls-check{display:flex;align-items:center;gap:6px;min-height:35px}
+#locksmith-labs .ls-extra{margin-top:11px}
+#locksmith-labs .ls-curve{width:100%;height:154px;display:block;background:#17151e;border-radius:8px;color:#d0bfff}
+#locksmith-labs .ls-points{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 8px}
+#locksmith-labs .ls-style-wrap{display:grid;gap:9px;margin-bottom:9px}
+#locksmith-labs .ls-morph-note{color:#c6bdd7;margin:9px 0 0}
+@media(max-width:700px){#locksmith-labs .ls-layout{grid-template-columns:1fr}#locksmith-labs .ls-stage{height:239px}}
+@media(pointer:coarse){#locksmith-labs button,#locksmith-labs select{min-height:44px}}
+</style>
+<section class="ls-app" aria-label="Locksmith Labs">
+<header><span aria-hidden="true"></span><h2>Locksmith Labs</h2></header>
+<nav aria-label="Лаборатории"></nav>
+<div class="ls-layout">
+  <div>
+    <div class="ls-stage">
+      <canvas class="ls-wallpaper" aria-hidden="true" hidden></canvas>
+      <button class="ls-screen-button" type="button" aria-label="Активировать превью"></button>
+      <div class="ls-idle" hidden><strong></strong><small></small></div>
+      <div class="ls-widget">
+        <div class="ls-avatar" data-layer="Avatar" aria-hidden="true">LS</div>
+        <div class="ls-field">
+          <div class="ls-backdrop" data-layer="Password Background"></div>
+          <div class="ls-event" aria-hidden="true"></div>
+          <span class="ls-icon" data-layer="Lock Icon" aria-hidden="true">◇</span>
+          <div class="ls-slots" data-layer="Password Input"><span class="ls-placeholder">Пароль</span></div>
+          <button class="ls-submit" data-layer="Submit Button" type="button" aria-label="Имитировать подтверждение">›</button>
+        </div>
+        <div class="ls-hint" data-layer="Hint Text">Демонстрационный ввод</div>
+        <div class="ls-notices" data-layer="Notifications Indicator" hidden>2 уведомления</div>
+      </div>
+    </div>
+    <div class="ls-actions">
+      <button type="button" data-action="toggle" class="ls-primary">Скрыть</button>
+      <button type="button" data-action="add">+ Символ</button>
+      <button type="button" data-action="delete">− Символ</button>
+      <button type="button" data-action="clear">Очистить</button>
+      <button type="button" data-action="sample">Серия ввода</button>
+    </div>
+    <p class="ls-readout" aria-live="polite"></p>
+  </div>
+  <section class="ls-panel" aria-label="Настройки лаборатории">
+    <h3></h3>
+    <div class="ls-detail"></div>
+  </section>
+</div>
+</section>
+</div>
+<script>
+(() => {
+  const root = document.getElementById('locksmith-labs');
+  const find = selector => root.querySelector(selector);
+  const detail = find('.ls-detail');
+  const stage = find('.ls-stage');
+  const widget = find('.ls-widget');
+  const field = find('.ls-field');
+  const idle = find('.ls-idle');
+  const slots = find('.ls-slots');
+  const placeholder = find('.ls-placeholder');
+  const readout = find('.ls-readout');
+  const stageButton = find('.ls-screen-button');
+  const avatar = find('.ls-avatar');
+  const toggleButton = find('[data-action=toggle]');
+  const shapeNames = ['Точка', 'Тире', 'Ромб', 'Квадрат', 'Кольцо', 'Звезда', 'Крест', 'Полоса', 'Шестиугольник', 'Астериск'];
+  const backgrounds = ['Без подложки', 'Капсула', 'Обводка', 'Стекло', 'Градиент', 'Свечение', 'Импульс', 'Плашка', 'Ромб', 'Матовый'];
+  const morphs = ['Soft Morph', 'Crystal', 'Liquid', 'Material Morph', 'Pulse', 'Origami', 'Digital', 'Прямой'];
+  const motions = {
+    'GNOME Window': [[0,0,.8,.8,0,0],[0,0,1,1,0,1]],
+    'GNOME Dialog': [[0,0,1,.025,0,0],[0,0,1,1,0,1]],
+    'Fade': [[0,0,1,1,0,0],[0,0,1,1,0,1]],
+    'Slide Up': [[0,45,1,1,0,0],[0,0,1,1,0,1]],
+    'Slide Down': [[0,-45,1,1,0,0],[0,0,1,1,0,1]],
+    'Slide Left': [[55,0,1,1,0,0],[0,0,1,1,0,1]],
+    'Slide Right': [[-55,0,1,1,0,0],[0,0,1,1,0,1]],
+    'Zoom': [[0,0,.28,.28,0,0],[0,0,1,1,0,1]],
+    'Zoom Out': [[0,0,1.45,1.45,0,0],[0,0,1,1,0,1]],
+    'Flip X': [[0,0,1,0,0,0],[0,0,1.03,1.1,0,1],[0,0,1,1,0,1]],
+    'Flip Y': [[0,0,0,1,0,0],[0,0,1.1,1.02,0,1],[0,0,1,1,0,1]],
+    'Spring': [[0,36,.76,.76,0,0],[0,-12,1.08,1.08,0,1],[0,5,.97,.97,0,1],[0,0,1,1,0,1]],
+    'Morph': [[0,0,.14,1.4,0,0,42],[0,0,.65,1.15,0,1,48],[0,0,1,1,0,1,0]],
+    'Collapse': [[0,-14,.9,0,0,0],[0,0,1,1,0,1]],
+    'Expand X': [[0,0,0,1,0,.3],[0,0,1,1,0,1]],
+    'Curtain': [[0,0,1,.88,0,0,50],[0,0,1,1,0,1,0]],
+    'Spiral': [[0,0,.1,.1,-185,0],[0,0,1,1,0,1]],
+    'Swing': [[40,-30,.7,.7,23,0],[0,3,1,1,-7,1],[0,0,1,1,0,1]],
+    'Drift': [[-34,22,.96,.96,-7,0],[0,0,1,1,0,1]],
+    'Bounce': [[0,-60,1,1,0,0],[0,6,1.06,.88,0,1],[0,-11,.96,1.06,0,1],[0,0,1,1,0,1]],
+    'Stretch': [[0,0,.4,1.45,0,0],[0,0,1.1,.9,0,1],[0,0,1,1,0,1]],
+    'Elastic': [[0,0,.4,.4,0,0],[0,0,1.16,.92,0,1],[0,0,.94,1.04,0,1],[0,0,1,1,0,1]],
+    'Blur': [[0,0,.92,.92,0,0,0,15],[0,0,1,1,0,1,0,0]],
+    'Dissolve': [[0,0,1.15,1.15,0,0,0,8],[0,0,1,1,0,1,0,0]],
+    'Glitch': [[-20,0,1,.75,-4,.1],[16,0,1.07,.94,3,.65],[ -7,0,.98,1.03,-2,.7],[0,0,1,1,0,1]],
+    'Flash': [[0,0,1,1,0,0,0,3],[0,0,1.06,1.06,0,1,0,1],[0,0,1,1,0,.48],[0,0,1,1,0,1]],
+    'Ripple': [[0,0,.55,1,0,0],[0,0,1.16,1.02,0,1],[0,0,.96,1,0,1],[0,0,1,1,0,1]]
+  };
+  const styles = {
+    'Classic Pill':[280,52,28,'#352b4b','#ac91da',true,true,true,'Точка','Без подложки'],
+    'Floating Glass':[312,66,21,'#3b3355','#c1b3ee',true,false,true,'Точка','Стекло'],
+    'Ultra Minimal':[240,42,4,'#242335','#666176',false,false,false,'Точка','Без подложки'],
+    'Circular':[194,74,38,'#201b33','#bc9bf9',true,false,false,'Кольцо','Обводка'],
+    'Terminal':[310,48,5,'#161e21','#60b88d',false,true,false,'Полоса','Без подложки'],
+    'Segmented':[322,56,13,'#272039','#7f66ac',false,false,true,'Квадрат','Капсула'],
+    'Adwaita':[280,50,14,'#303034','#848489',true,true,true,'Точка','Без подложки'],
+    'Brutalist':[296,56,0,'#2f2636','#f4dfff',false,true,true,'Квадрат','Обводка'],
+    'Aurora':[310,59,22,'#2f244b','#cd93ff',true,false,true,'Звезда','Градиент'],
+    'Split Capsule':[282,49,26,'#302844','#9c80cb',false,false,true,'Тире','Капсула'],
+    'Fragments':[292,49,3,'#251d39','#b592f3',false,true,false,'Ромб','Градиент'],
+    'Outline':[290,52,12,'#191826','#c0a9eb',false,true,true,'Кольцо','Без подложки'],
+    'Neumorphism':[290,54,19,'#29283d','#4d486b',true,false,true,'Точка','Капсула'],
+    'Sci-Fi HUD':[322,46,3,'#162a39','#6ac8e9',false,true,true,'Шестиугольник','Обводка'],
+    'Obsidian':[298,55,11,'#232026','#ad8658',true,true,true,'Ромб','Стекло'],
+    'Waveform':[307,57,25,'#342749','#aa86d5',false,false,false,'Полоса','Градиент'],
+    'Floating Orbs':[308,51,25,'#28223a','#7e69aa',false,false,false,'Точка','Свечение'],
+    'Portrait':[250,48,20,'#32274c','#ac91ce',true,false,true,'Точка','Без подложки'],
+    'Graphite Underline':[308,46,0,'#21232a','#e1e3eb',false,false,true,'Тире','Без подложки',{alpha:32,ink:'#f2f3f7'}],
+    'Frost Frame':[307,56,18,'#45647e','#c4ebff',true,false,true,'Кольцо','Стекло',{alpha:74,stroke:3,ink:'#e3faff'}],
+    'Carbon Rail':[314,43,5,'#202427','#869299',false,true,true,'Квадрат','Обводка',{stroke:2,ink:'#e1e8eb',icon:'▥'}],
+    'Bento Lock':[321,56,20,'#43273a','#d88da7',true,false,true,'Точка','Капсула',{ink:'#ffe1ed',gap:4}],
+    'Solar Dial':[236,53,32,'#4b2826','#f9b865',true,false,false,'Звезда','Без подложки',{ink:'#ffd694',gap:9,showHint:false}],
+    'Paper Key':[292,52,4,'#efdfc6','#c6aa81',true,false,false,'Ромб','Обводка',{ink:'#503825',showHint:false}],
+    'Amber CRT':[313,47,8,'#251910','#a9652c',false,true,false,'Полоса','Без подложки',{ink:'#ffc36e',icon:'>_',gap:4}],
+    'Porcelain':[293,53,27,'#edecfa','#b3bbd6',false,true,true,'Кольцо','Без подложки',{ink:'#3e5186',icon:'◉'}],
+    'Redline':[306,46,0,'#321e28','#ff5e6c',false,true,false,'Крест','Капсула',{ink:'#ff98a0',icon:'╱'}],
+    'Velvet Ribbon':[315,50,2,'#542039','#ae4c73',false,false,false,'Ромб','Без подложки',{ink:'#ffd5e5',gap:9}],
+    'Prism':[313,59,4,'#20223f','#7484be',false,false,true,'Шестиугольник','Стекло',{ink:'#ccf8ef',gap:8}],
+    'Copper Relay':[277,52,7,'#3e2c30','#c18c66',false,true,true,'Астериск','Обводка',{ink:'#ffd2aa',icon:'⊚'}],
+    'Ice Shards':[302,57,4,'#254261','#a3d2ec',false,false,false,'Ромб','Градиент',{ink:'#d3f6ff',size:17,gap:6}],
+    'Signal Tape':[325,49,0,'#243328','#8aa477',false,true,true,'Тире','Капсула',{ink:'#d3ffae',icon:'≋'}],
+    'Keyhole':[215,55,25,'#30224c','#b49ee4',true,false,false,'Точка','Свечение',{ink:'#eee2ff',gap:10,showHint:false}],
+    'Pearl Stack':[269,78,24,'#3d2947','#b99bc8',false,false,true,'Точка','Обводка',{ink:'#fce1f5',gap:8}]
+  };
+  const layerDefaults = {
+    'Avatar':true,'Password Background':true,'Lock Icon':true,'Password Input':true,
+    'Submit Button':true,'Hint Text':true,'Notifications Indicator':false
+  };
+  const layers = Object.fromEntries(Object.entries(layerDefaults).map(([key, visible], index) =>
+    [key, {visible, x:0, y:0, scale:100, opacity:100, order:index}]));
+  const state = {
+    tab:'Стиль', style:'Classic Pill', width:280, height:52, radius:28, alpha:94,
+    gap:6, size:14, stroke:1, color:'#352b4b', ink:'#eee2ff', line:'#ac91da',
+    idle:'Часы', trigger:'Enter', openMotion:'Spring', closeMotion:'GNOME Window',
+    openTime:440, closeTime:150, autoHide:0, easing:'Ease Out Quad',
+    start:'Тире', end:'Точка', exit:'Ромб', background:'Капсула', morph:'Material Morph',
+    addMotion:'Rise', deleteMotion:'Morph', addTime:160, deleteTime:460, distance:25,
+    rotation:0, bgMotion:'Pulse', glow:0, outline:0, ratio:100, morphAt:42, stagger:65,
+    bulk:'Cascade', reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,
+    reflow:true, variation:0, layer:'Avatar', timeline:'Ввод', frame:1, scrub:45,
+    pillGradient:true, pillTime:130, pillStep:22,
+    pillA:'#794ead', pillB:'#303e78', pillC:'#a44876',
+    wallpaper:'Nebula', paletteSync:false, tileColor:'#b591eb', tileAlt:'#514680',
+    tileShape:'Из пресета', tileScale:100, tileAlpha:85, tileStroke:1,
+    errorMotion:'Короткая дрожь', waitMotion:'Сканирующий блик', emptyMotion:'Лёгкий толчок',
+    x1:.2,y1:.8,x2:.2,y2:1
+  };
+  const timelines = {
+    'Ввод':[
+      {at:0,shape:'Тире',x:0,y:25,scale:110,opacity:25,rotate:-10},
+      {at:55,shape:'Ромб',x:0,y:0,scale:125,opacity:100,rotate:0},
+      {at:100,shape:'Точка',x:0,y:0,scale:100,opacity:100,rotate:0}
+    ],
+    'Удаление':[
+      {at:0,shape:'Точка',x:0,y:0,scale:100,opacity:100,rotate:0},
+      {at:55,shape:'Ромб',x:0,y:-8,scale:115,opacity:80,rotate:15},
+      {at:100,shape:'Ромб',x:0,y:-28,scale:45,opacity:0,rotate:30}
+    ]
+  };
+  const tabs = ['Стиль','Градиент поля','Подложки символов','Animation Lab','Character Lab','Deletion Lab','Widget Builder','Таймлайн','Bézier'];
+  let shown = true, widgetAnimation, idleAnimation, autoTimer, sampleTimer, resultTimer, effectAnimation, timelineRun;
+  let dots = [];
+  let pillPosition=50, pillDirection=1, customPalette, wallpaperRead=0, overlayAnimation;
+  const wallpaperPalettes = {
+    Nebula:['#352945','#d9b8fc','#794ead','#303e78','#a44876'],
+    Forest:['#233b3c','#a3efd1','#2a7c64','#2b486c','#418584'],
+    Ember:['#492c35','#ffd0b4','#a74739','#71365e','#b86a48'],
+    Glacier:['#273c58','#c4e9ff','#536faa','#325775','#5a9eb3']
+  };
+  const artwork=find('.ls-wallpaper');
+  const backdrop=find('.ls-backdrop');
+  const eventOverlay=find('.ls-event');
+  const ghosts = new Set();
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+  const mix = (a,b,t) => a+(b-a)*t;
+  const polar = Array.from({length:48},(_,i) => i*Math.PI/24-Math.PI/2);
+  const pointCache = new Map();
+  function shapePoints(shape) {
+    if (pointCache.has(shape)) return pointCache.get(shape);
+    const points = polar.map(angle => {
+      const x = Math.cos(angle), y = Math.sin(angle);
+      const roundedBox = (w,h,p=5) => 1/((Math.abs(x/w)**p+Math.abs(y/h)**p)**(1/p));
+      let r = 9;
+      if (shape==='Тире') r=roundedBox(14,3.2);
+      if (shape==='Ромб') r=12/(Math.abs(x)+Math.abs(y));
+      if (shape==='Квадрат') r=roundedBox(8.5,8.5,8);
+      if (shape==='Полоса') r=roundedBox(3.4,13);
+      if (shape==='Звезда') r=5+7*Math.abs(Math.cos(2*angle))**5;
+      if (shape==='Астериск') r=4+8*Math.abs(Math.cos(3*angle))**5;
+      if (shape==='Крест') r=4+7.5*Math.abs(Math.sin(2*angle))**5;
+      if (shape==='Шестиугольник') {
+        const sector=((angle+Math.PI/2+Math.PI/6+Math.PI*2)%(Math.PI/3))-Math.PI/6;
+        r=9/Math.cos(sector);
+      }
+      return [x*r,y*r];
+    });
+    pointCache.set(shape, points);
+    return points;
+  }
+  function shapePath(from, to, progress) {
+    const start=shapePoints(from), end=shapePoints(to);
+    const ring=mix(from==='Кольцо'? .57:0,to==='Кольцо'? .57:0,progress);
+    const outer=start.map(([x,y],i)=>[mix(x,end[i][0],progress),mix(y,end[i][1],progress)]);
+    const contour = (points,scale) => 'M'+points.map(([x,y]) =>
+      (16+x*scale).toFixed(2)+','+(16+y*scale).toFixed(2)).join('L')+'Z';
+    return contour(outer,1) + (ring>0 ? contour(outer,ring) : '');
+  }
+  function makeDot() {
+    const node=document.createElement('span');
+    node.className='ls-dot';
+    node.setAttribute('aria-hidden','true');
+    const background=document.createElement('i');
+    const svg=document.createElementNS(svgNS,'svg');
+    svg.setAttribute('viewBox','0 0 32 32');
+    const path=document.createElementNS(svgNS,'path');
+    path.setAttribute('fill','currentColor');
+    path.setAttribute('fill-rule','evenodd');
+    path.setAttribute('stroke','currentColor');
+    path.setAttribute('stroke-linejoin','round');
+    svg.append(path);
+    node.append(background,svg);
+    return {node,background,svg,path,raf:0,pose:null};
+  }
+  const rest = () => ({from:state.end,to:state.end,morph:1,x:0,y:0,scale:100,opacity:100,rotate:0,bg:1});
+  function pose(dot, p) {
+    dot.pose=p;
+    dot.node.dataset.tileShape=state.tileShape;
+    dot.node.dataset.bg=state.background;
+    dot.node.style.opacity=clamp(p.opacity/100,0,1);
+    dot.node.style.transform='translate('+p.x+'px,'+p.y+'px) rotate('+p.rotate+'deg) scale('+p.scale/100+')';
+    dot.background.style.transform='scale('+p.bg+')';
+    dot.svg.style.transform='rotate('+state.rotation+'deg) scaleX('+state.ratio/100+')';
+    dot.node.style.filter=p.blur?'blur('+p.blur+'px)':'';
+    dot.svg.style.filter=state.glow ? 'drop-shadow(0 0 '+state.glow+'px currentColor)' : '';
+    dot.path.setAttribute('stroke-width',state.outline);
+    dot.path.setAttribute('d',shapePath(p.from,p.to,clamp(p.morph,0,1)));
+  }
+  function track(dot, duration, delay, draw, done) {
+    cancelAnimationFrame(dot.raf);
+    const start=performance.now()+delay;
+    const animate=now=>{
+      const t=clamp((now-start)/Math.max(1,duration),0,1);
+      draw(t);
+      if(t<1) dot.raf=requestAnimationFrame(animate);
+      else {dot.raf=0;done();}
+    };
+    if(state.reduced){draw(1);dot.raf=0;done();return;}
+    draw(0);
+    dot.raf=requestAnimationFrame(animate);
+  }
+  const addMotions = {
+    Rise:[0,1,1.1,-8,24],'Drop':[0,-1,1,8,18],
+    Pop:[0,0,.25,0,22],Fade:[0,0,1,0,0],
+    Ripple:[0,0,.65,0,28],Slide:[-1,0,.85,0,24],
+    Spring:[0,1,.62,14,18],Spin:[0,.55,.4,-170,18],
+    Stamp:[0,-.38,1.85,-10,32],Glitch:[-.5,.1,.8,20,20]
+  };
+  const deleteMotions = {
+    Morph:[.28,-.8,.5,28],Shrink:[0,0,0,0],
+    'Reverse Pop':[0,0,.18,0], Fade:[0,0,1,0],
+    Drop:[0,1.3,.8,16],Rise:[0,-1.3,.8,-15],
+    Dissolve:[0,-.3,1.38,12],Elastic:[.23,.15,.1,-25],
+    'Particle Burst':[.7,-.9,.32,55],Glitch:[1,.12,.65,-40],
+    'Схлопывание':[0,0,.08,0],'Отлёт назад':[-1.2,.18,.63,-45],'Мягкое размытие':[0,0,1.12,0],
+    'Обратный ввод':[0,0,0,0]
+  };
+  function bezier(t,x1,y1,x2,y2) {
+    const value=(u,a,b)=>3*(1-u)**2*u*a+3*(1-u)*u*u*b+u*u*u;
+    let lo=0,hi=1;
+    for(let i=0;i<15;i++){const mid=(lo+hi)/2;if(value(mid,x1,x2)<t)lo=mid;else hi=mid;}
+    return t===0||t===1?t:value((lo+hi)/2,y1,y2);
+  }
+  function easing(t) {
+    if(state.easing==='Linear')return t;
+    if(state.easing==='Ease In Out')return t<.5?2*t*t:1-(-2*t+2)**2/2;
+    if(state.easing==='Overshoot')return 1+2.7*(t-1)**3+1.7*(t-1)**2;
+    if(state.easing==='Custom Bézier')return bezier(t,state.x1,state.y1,state.x2,state.y2);
+    return 1-(1-t)**2;
+  }
+  function morphProgress(t) {
+    const split=state.morphAt/100;
+    if(state.morph==='Прямой')return [state.start,state.end,t];
+    const middle={'Soft Morph':'Кольцо',Crystal:'Ромб',Liquid:'Точка','Material Morph':'Ромб',Pulse:'Кольцо',Origami:'Квадрат',Digital:'Полоса'}[state.morph];
+    const ease = value => {
+      if(state.morph==='Digital')return Math.round(value*5)/5;
+      if(state.morph==='Origami')return value**.55;
+      if(state.morph==='Crystal')return value**2;
+      return value*value*(3-2*value);
+    };
+    return t<split?[state.start,middle,ease(t/split)]:[middle,state.end,ease((t-split)/(1-split))];
+  }
+  function addPose(t, motion, drift=0) {
+    const [x,y,scale,rotation,opacity]=addMotions[motion];
+    const e=easing(t), remaining=1-e, wave=Math.sin(t*Math.PI*2)*(1-t);
+    const [from,to,morph]=morphProgress(t);
+    const spring=motion==='Spring'?wave*.35:0;
+    const pulse=motion==='Ripple'?Math.sin(t*Math.PI)*.65:0;
+    const distortion=motion==='Glitch'?Math.sin(t*48)*(1-t)*9:0;
+    const bg={Static:1,Pulse:1+Math.sin(t*Math.PI)*.62,Ripple:.35+e*.65,Fade:.8+e*.2,Counter:1+wave*.39}[state.bgMotion];
+    return {from,to,morph,x:(x*state.distance+drift)*remaining+distortion,y:y*state.distance*remaining,
+      scale:mix(scale,1,e)*100+(spring+pulse)*100,opacity:mix(opacity,100,clamp(e,0,1)),
+      rotate:rotation*remaining,bg};
+  }
+  function updateCount() {
+    placeholder.hidden=dots.length>0 || state.tab==='Таймлайн';
+    if(state.tab!=='Таймлайн')readout.textContent=shown?'Символов в демо · '+dots.length:'Скрыто · '+state.idle;
+  }
+  function stopSamples(){clearInterval(sampleTimer);sampleTimer=0;}
+  function add(animated=true) {
+    if(!shown) show(true);
+    if(dots.length>=8)return;
+    const dot=makeDot();
+    dots.push(dot);
+    slots.append(dot.node);
+    if(animated&&state.pillGradient&&state.pillStep>0){
+      pillPosition=clamp(pillPosition+state.pillStep*pillDirection,0,100);
+      if(pillPosition===0||pillPosition===100)pillDirection=-pillDirection;
+      backdrop.style.setProperty('--ls-pill-position',pillPosition+'%');
+    }
+    const drift=state.variation*(Math.random()*2-1);
+    if(animated)track(dot,state.addTime,0,t=>pose(dot,addPose(t,state.addMotion,drift)),()=>pose(dot,rest()));
+    else pose(dot,rest());
+    updateCount();
+    scheduleAutoHide();
+  }
+  function removeGhost(dot) {
+    cancelAnimationFrame(dot.raf);
+    dot.node.remove();
+    ghosts.delete(dot);
+  }
+  function deleteDots(all=false) {
+    if(!dots.length){if(!all)simulate('empty');return;}
+    if(all)stopSamples();
+    const previous=new Map(dots.map(dot=>[dot,dot.node.offsetLeft]));
+    const selected=all?dots.splice(0):[dots.pop()];
+    selected.forEach((dot,index) => {
+      const start=dot.pose||rest();
+      const width=dot.node.offsetWidth;
+      const left=previous.get(dot);
+      dot.node.classList.add('ls-ghost');
+      dot.node.style.left=left+'px';
+      dot.node.style.width=width+'px';
+      ghosts.add(dot);
+      const direction=index-(selected.length-1)/2;
+      let [x,y,scale,rotation]=deleteMotions[state.deleteMotion];
+      let wait=0;
+      if(all) {
+        if(state.bulk==='Cascade') wait=(selected.length-1-index)*state.stagger;
+        if(['Reverse Cascade','Domino','Wave'].includes(state.bulk)) wait=index*state.stagger;
+        if(state.bulk==='Implosion'||state.bulk==='Black Hole'){x=-direction*.75;y=0;scale=0;}
+        if(state.bulk==='Black Hole')rotation=220;
+        if(state.bulk==='Explosion'){x=direction*.85;y=-.8;rotation=direction*20;}
+        if(state.bulk==='Domino'){x=.6;y=.85;rotation=85;}
+        if(state.bulk==='Wave'){x=.2;y=-1.25;rotation=12;}
+      }
+      if(state.deleteMotion==='Particle Burst'&&!state.reduced)particleBurst(left+width/2);
+      track(dot,state.deleteTime,wait,t=>{
+        const e=1-(1-t)**2;
+        if(state.deleteMotion==='Обратный ввод'&&!all){
+          pose(dot,{...addPose(1-t,state.addMotion),opacity:100*(1-e)});
+          return;
+        }
+        const hold=clamp(t/.15,0,1);
+        const startingShape = start.morph<.5?start.from:start.to;
+        pose(dot,{from:startingShape,to:state.exit,morph:clamp((t-.10)/.64,0,1),
+          x:mix(start.x,x*state.distance,e)+(state.bulk==='Black Hole'&&all?Math.sin(t*6)*20*(1-t):0),
+          y:mix(start.y,y*state.distance,e),
+          scale:mix(start.scale,scale*100,e)+(state.deleteMotion==='Elastic'?Math.sin(t*14)*24*(1-t):0),
+          opacity:mix(start.opacity,0,Math.max(0,(t-.1)/.9)),
+          rotate:start.rotate+rotation*e,bg:mix(start.bg,.75,hold),blur:state.deleteMotion==='Мягкое размытие'?e*5:0});
+      },()=>removeGhost(dot));
+    });
+    if(state.reflow&&!state.reduced)dots.forEach(dot=>{
+      const delta=previous.get(dot)-dot.node.offsetLeft;
+      if(delta)dot.node.animate([{translate:delta+'px 0'},{translate:'0px 0'}],{duration:180,easing:'ease-out'});
+    });
+    updateCount();
+    scheduleAutoHide();
+  }
+  function particleBurst(x) {
+    for(let i=0;i<7;i++){
+      const angle=i*Math.PI*2/7;
+      const node=document.createElement('i');
+      node.style.cssText='position:absolute;z-index:3;top:50%;width:4px;height:4px;border-radius:50%;pointer-events:none;background:var(--ink)';
+      node.style.left=x+'px';
+      slots.append(node);
+      const radius=state.distance*(1+i%2*.35);
+      node.animate([{opacity:1},{opacity:0,transform:'translate('+Math.cos(angle)*radius+'px,'+Math.sin(angle)*radius+'px) scale(.45)'}],
+        {duration:state.deleteTime,easing:'ease-out'}).finished.then(()=>node.remove());
+    }
+  }
+  function clearImmediate() {
+    dots.splice(0).forEach(dot=>{cancelAnimationFrame(dot.raf);dot.node.remove();});
+    ghosts.forEach(removeGhost);
+    updateCount();
+  }
+  function cssEasing(name){
+    return {'Linear':'linear','Ease Out Quad':'cubic-bezier(.25,.46,.45,.94)','Ease In Out':'ease-in-out','Overshoot':'cubic-bezier(.15,.8,.35,1.45)','Custom Bézier':'cubic-bezier('+[state.x1,state.y1,state.x2,state.y2].join(',')+')'}[name];
+  }
+  function idleContent(){
+    const [symbol,hint]={
+      'Часы':['21:48','Пятница, 11 декабря'],
+      'Иконка':['◇','Нажмите для открытия'],
+      'Текст':['Locksmith','Нажмите для открытия'],
+      'Пусто':['','']
+    }[state.idle];
+    idle.querySelector('strong').textContent=symbol;
+    idle.querySelector('small').textContent=hint;
+  }
+  function widgetFrames(name) {
+    return motions[name].map(([x,y,sx,sy,rotation,opacity,crop=0,blur=0])=>({
+      transform:'translate('+x+'px,'+y+'px) rotate('+rotation+'deg) scale('+sx+','+sy+')',
+      opacity,clipPath:'inset('+crop+'% round '+state.radius+'px)',filter:'blur('+blur+'px)'
+    }));
+  }
+  function show(open, animate=true) {
+    if(shown===open)return;
+    shown=open;
+    widgetAnimation?.cancel();
+    idleAnimation?.cancel();
+    idleContent();
+    toggleButton.textContent=open?'Скрыть':'Показать';
+    updateCount();
+    scheduleAutoHide();
+    if(!animate||state.reduced){
+      widget.hidden=!open;
+      idle.hidden=open;
+      return;
+    }
+    widget.hidden=false;
+    idle.hidden=false;
+    const duration=open?state.openTime:state.closeTime;
+    const name=open?state.openMotion:state.closeMotion;
+    const frames=widgetFrames(name);
+    if(!open)frames.reverse();
+    if(name==='GNOME Window'||name==='GNOME Dialog'){
+      frames.forEach(frame=>{delete frame.clipPath;});
+    }else if(!frames.some(frame=>!frame.clipPath.startsWith('inset(0%'))){
+      frames.forEach(frame=>{delete frame.clipPath;});
+    }
+    widgetAnimation=widget.animate(frames,{duration,easing:cssEasing(state.easing),fill:'both'});
+    idleAnimation=idle.animate(open?[{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.92)'}]:
+      [{opacity:0,transform:'scale(.94)'},{opacity:1,transform:'scale(1)'}],{duration,fill:'both',easing:'ease-out'});
+    const active=widgetAnimation;
+    active.finished.then(()=>{
+      if(widgetAnimation!==active)return;
+      widget.hidden=!open;
+      idle.hidden=open;
+      active.cancel();
+      idleAnimation.cancel();
+    }).catch(()=>{});
+  }
+  function scheduleAutoHide(){
+    clearTimeout(autoTimer);
+    if(shown&&state.autoHide>0&&state.tab==='Animation Lab'&&state.trigger!=='Всегда видно')
+      autoTimer=setTimeout(()=>show(false),state.autoHide*1000);
+  }
+  function applyStyle(name){
+    const [width,height,radius,color,line,showAvatar,lock,submit,end,background,options={}]=styles[name];
+    const {showHint=name!=='Ultra Minimal', icon, ...appearance}=options;
+    Object.assign(state,{style:name,width,height,radius,color,line,end,background,
+      alpha:name==='Ultra Minimal'?0:name==='Floating Glass'?55:name==='Outline'?42:94,
+      stroke:name==='Brutalist'?3:name==='Fragments'||name==='Ultra Minimal'?0:1,
+      ink:name==='Terminal'?'#8ef9b6':name==='Obsidian'?'#f2cd93':'#eee2ff',
+      size:name==='Waveform'?18:14,gap:name==='Floating Orbs'?9:6,icon,...appearance});
+    layers.Avatar.visible=showAvatar;
+    layers['Lock Icon'].visible=lock;
+    layers['Submit Button'].visible=submit;
+    layers['Hint Text'].visible=showHint;
+    renderAppearance();
+    specs['Стиль'].forEach(spec=>{
+      const input=detail.querySelector('[data-control="'+spec.key+'"]');
+      const value=readValue(spec.key);
+      if(spec.type==='checkbox')input.checked=value;
+      else input.value=value;
+      if(spec.type==='range')input.parentElement.querySelector('output').textContent=value+spec.unit;
+    });
+  }
+  function activePalette(){
+    return wallpaperPalettes[state.wallpaper]||customPalette||wallpaperPalettes.Nebula;
+  }
+  function extractWallpaperColors(pixels){
+    const bins=new Map();
+    for(let i=0;i<pixels.length;i+=4){
+      if(pixels[i+3]<192)continue;
+      const color=[pixels[i],pixels[i+1],pixels[i+2]];
+      const key=color.map(value=>value>>5).join(',');
+      const bin=bins.get(key)||{count:0,total:[0,0,0]};
+      bin.count++;
+      color.forEach((value,j)=>bin.total[j]+=value);
+      bins.set(key,bin);
+    }
+    const colors=[];
+    for(const {count,total} of [...bins.values()].sort((a,b)=>b.count-a.count)){
+      const color=total.map(value=>value/count);
+      if(colors.every(other=>Math.hypot(...color.map((v,i)=>v-other[i]))>62))colors.push(color);
+      if(colors.length===3)break;
+    }
+    if(!colors.length)return wallpaperPalettes.Nebula;
+    const [a,b=a,c=b]=colors;
+    const tint=(source,target,fraction)=>'#'+source.map((v,i)=>Math.round(mix(v,target[i],fraction)).toString(16).padStart(2,'0')).join('');
+    return [tint(a,[20,17,31],.75),tint(b,[255,248,255],.61),tint(a,[21,17,36],.35),tint(b,[26,26,51],.37),tint(c,[47,31,64],.38)];
+  }
+  async function loadWallpaper(file){
+    if(!file)return;
+    const version=++wallpaperRead;
+    try{
+      const bitmap=await createImageBitmap(file);
+      try{
+        if(version!==wallpaperRead)return;
+        const sample=document.createElement('canvas');
+        sample.width=sample.height=48;
+        const context=sample.getContext('2d');
+        context.drawImage(bitmap,0,0,48,48);
+        const palette=extractWallpaperColors(context.getImageData(0,0,48,48).data);
+        const scale=Math.min(1,1200/Math.max(bitmap.width,bitmap.height));
+        artwork.width=Math.max(1,Math.round(bitmap.width*scale));
+        artwork.height=Math.max(1,Math.round(bitmap.height*scale));
+        artwork.getContext('2d').drawImage(bitmap,0,0,artwork.width,artwork.height);
+        customPalette=palette;
+        state.wallpaper='Custom';
+        state.paletteSync=true;
+        if(state.tab==='Градиент поля')panel();
+        renderAppearance();
+      }finally{bitmap.close();}
+    }catch{
+      if(version===wallpaperRead)readout.textContent='Не удалось открыть обои. Попробуйте PNG, JPEG или WebP.';
+    }
+  }
+  function renderAppearance(){
+    const palette=activePalette();
+    const synced=state.paletteSync;
+    const [pillA,pillB,pillC]=synced?palette.slice(2):[state.pillA,state.pillB,state.pillC];
+    stage.dataset.wall=state.wallpaper;
+    artwork.hidden=state.wallpaper!=='Custom';
+    widget.dataset.pill=String(state.pillGradient);
+    widget.dataset.reduced=String(state.reduced);
+    widget.dataset.palette=String(synced);
+    const params={width:state.width+'px',height:state.height+'px',radius:state.radius+'px',
+      'pill-a':pillA,'pill-b':pillB,'pill-c':pillC,'pill-time':state.pillTime+'ms',
+      'tile-ink':state.tileColor,'tile-alt':state.tileAlt,'tile-alpha':state.tileAlpha/100,
+      'tile-scale':state.tileScale/100,'tile-stroke':state.tileStroke+'px',
+      alpha:state.alpha/100,'field-bg':synced?palette[0]:state.color,line:synced?palette[1]:state.line,ink:synced?'#fff4ff':state.ink,gap:state.gap+'px',
+      slot:Math.round(state.size*1.48)+'px',stroke:state.stroke+'px',avatar:(state.style==='Portrait'?68:state.style==='Circular'?50:45)+'px'};
+    Object.entries(params).forEach(([key,value])=>widget.style.setProperty('--'+key,value));
+    widget.dataset.style=state.style;
+    root.querySelectorAll('[data-layer]').forEach(node=>{
+      const data=layers[node.dataset.layer];
+      node.hidden=!data.visible;
+      node.style.translate=data.x+'px '+data.y+'px';
+      node.style.scale=data.scale/100;
+      node.style.opacity=node.classList.contains('ls-backdrop')?'':data.opacity/100;
+      node.style.setProperty('--layer-alpha',data.opacity/100);
+      node.style.zIndex=data.order;
+    });
+    find('.ls-backdrop').style.zIndex=layers['Password Background'].order-2;
+    find('.ls-backdrop').style.background=state.style==='Aurora'?
+      'linear-gradient(110deg,'+state.color+',#8464a6,'+state.color+')':'';
+    find('.ls-backdrop').style.boxShadow=state.style==='Neumorphism'?
+      'inset 5px 5px 12px #14121f,inset -4px -4px 9px #4e465f':'';
+    if(state.style==='Split Capsule'){
+      const submit=layers['Submit Button'];
+      find('.ls-submit').style.translate=(submit.x+8)+'px '+submit.y+'px';
+    }
+    find('.ls-icon').textContent=state.icon??(state.style==='Terminal'?'>_':state.style==='Sci-Fi HUD'?'⊞':'◇');
+    dots.forEach(dot=>{if(!dot.raf)pose(dot,rest());});
+    detail.querySelectorAll('[data-control^=pill][type=color]').forEach(input=>{input.disabled=synced;});
+    detail.querySelectorAll('.ls-palette i').forEach((node,i)=>{node.style.background=[pillA,pillB,pillC][i];});
+    if(state.tab==='Таймлайн')drawTimeline(state.scrub/100);
+  }
+  const controls = {
+    select:(key,label,values)=>({type:'select',key,label,values}),
+    range:(key,label,min,max,step=1,unit='')=>({type:'range',key,label,min,max,step,unit}),
+    check:(key,label)=>({type:'checkbox',key,label}),
+    color:(key,label)=>({type:'color',key,label})
+  };
+  const {select,range,check,color}=controls;
+  const shape=(key,label)=>select(key,label,shapeNames);
+  const motionNames=Object.keys(motions);
+  const easingNames=['Linear','Ease Out Quad','Ease In Out','Overshoot','Custom Bézier'];
+  const specs = {
+    'Стиль':[
+      select('style','Дизайн поля',Object.keys(styles)),range('width','Ширина',145,430,1,' px'),
+      range('height','Высота',30,82,1,' px'),range('radius','Скругление',0,50,1,' px'),
+      range('alpha','Непрозрачность',0,100,1,'%'),range('stroke','Толщина рамки',0,4,1,' px'),
+      color('color','Цвет поля'),color('line','Цвет рамки'), check('avatar','Аватар'),
+      check('lock','Иконка замка'),check('submit','Кнопка подтверждения')
+    ],
+    'Градиент поля':[
+      check('pillGradient','Градиент всего поля'),
+      range('pillStep','Сдвиг при вводе',0,50,1,'%'),range('pillTime','Длительность сдвига',0,400,10,' мс'),
+      select('wallpaper','Обои',['Nebula','Forest','Ember','Glacier']),
+      check('paletteSync','Палитра из обоев'),
+      color('pillA','Первый цвет поля'),color('pillB','Второй цвет поля'),color('pillC','Третий цвет поля'),
+      check('reduced','Меньше движения')
+    ],
+    'Подложки символов':[
+      select('background','Дизайн подложки',backgrounds),
+      select('tileShape','Форма подложки',['Из пресета','Круг','Квадрат','Ромб','Овал']),
+      color('tileColor','Цвет подложки'),color('tileAlt','Второй цвет подложки'),
+      range('tileScale','Размер подложки',45,145,1,'%'),range('tileAlpha','Непрозрачность',0,100,1,'%'),
+      range('tileStroke','Толщина обводки',0,4,1,' px'),
+      select('bgMotion','Эффект при вводе',['Static','Pulse','Ripple','Fade','Counter'])
+    ],
+    'Animation Lab':[
+      select('openMotion','Открытие',motionNames),select('closeMotion','Закрытие',motionNames),
+      range('openTime','Открытие',80,1500,10,' мс'),range('closeTime','Закрытие',80,1500,10,' мс'),
+      select('idle','Скрытое состояние',['Часы','Иконка','Текст','Пусто']),
+      select('trigger','Показать поле',['Enter','Любая клавиша','Клик','Всегда видно','Часы → поле','Замок → поле']),
+      select('easing','Интерполяция',easingNames),
+      select('errorMotion','Ошибка',['Короткая дрожь','Красный импульс','Двойной сдвиг']),
+      select('waitMotion','Обработка',['Сканирующий блик','Мягкое дыхание','Бегущая точка']),
+      range('autoHide','Автоскрытие, 0 = выкл.',0,15,1,' с'),check('reduced','Меньше движения')
+    ],
+    'Character Lab':[
+      shape('start','Начальная форма'),shape('end','Конечная форма'),select('morph','Морфинг',morphs),
+      select('addMotion','Движение',Object.keys(addMotions)),select('background','Подложка',backgrounds),
+      select('bgMotion','Анимация подложки',['Static','Pulse','Ripple','Fade','Counter']),
+      range('addTime','Длительность',40,1500,10,' мс'),range('morphAt','Промежуточная форма',10,90,1,'%'),
+      range('distance','Амплитуда',0,55,1,' px'),range('size','Размер символа',6,24,1,' px'),
+      range('gap','Интервал',0,16,1,' px'),range('ratio','Пропорции формы',45,150,1,'%'),
+      range('rotation','Поворот',-180,180,5,'°'),range('variation','Случайный разброс',0,20,1,' px'),
+      range('outline','Толщина обводки',0,4,.25),range('glow','Свечение',0,12,1,' px'),color('ink','Цвет символа')
+    ],
+    'Deletion Lab':[
+      select('deleteMotion','Удаление одного',Object.keys(deleteMotions)),shape('exit','Форма при исчезновении'),
+      select('emptyMotion','Пустой Backspace',['Лёгкий толчок','Вспышка рамки','Пружина','Без эффекта']),
+      select('bulk','Очистка строки',['Cascade','Reverse Cascade','Implosion','Explosion','Domino','Wave','Black Hole','Simultaneous']),
+      select('background','Подложка',backgrounds),range('deleteTime','Длительность',80,1500,10,' мс'),
+      range('stagger','Задержка между символами',0,160,5,' мс'),range('distance','Амплитуда',0,55,1,' px'),
+      check('reflow','Плавное смещение ряда'),check('reduced','Меньше движения')
+    ],
+    'Widget Builder':[
+      select('layer','Слой',Object.keys(layers)),check('visible','Показывать слой'),
+      range('x','Положение X',-100,100,1,' px'),range('y','Положение Y',-85,85,1,' px'),
+      range('scale','Масштаб',45,165,1,'%'),range('opacity','Непрозрачность',0,100,1,'%'),
+      range('order','Порядок слоя',0,12)
+    ],
+    'Bézier':[
+      range('x1','X1',0,1,.01),range('y1','Y1',-.5,1.5,.01),
+      range('x2','X2',0,1,.01),range('y2','Y2',-.5,1.5,.01)
+    ]
+  };
+  const layerSpec = {avatar:'Avatar',lock:'Lock Icon',submit:'Submit Button'};
+  function timelineFrames(){return timelines[state.timeline];}
+  function readValue(key){
+    if(state.tab==='Widget Builder' && key!=='layer')return layers[state.layer][key];
+    if(layerSpec[key])return layers[layerSpec[key]].visible;
+    if(state.tab==='Таймлайн' && ['at','shape','x','y','scale','opacity','rotate'].includes(key))
+      return timelineFrames()[state.frame][key];
+    return state[key];
+  }
+  function writeValue(key,value){
+    if(state.tab==='Widget Builder' && key!=='layer'){layers[state.layer][key]=value;return;}
+    if(layerSpec[key]){layers[layerSpec[key]].visible=value;return;}
+    if(state.tab==='Таймлайн' && ['at','shape','x','y','scale','opacity','rotate'].includes(key)){
+      timelineFrames()[state.frame][key]=value;
+      return;
+    }
+    state[key]=value;
+  }
+  function handleControl(key,value){
+    writeValue(key,value);
+    if(key==='style'){applyStyle(value);return;}
+    if(key==='trigger'){
+      if(value==='Всегда видно')show(true);
+      if(value==='Часы → поле')state.idle='Часы';
+      if(value==='Замок → поле')state.idle='Иконка';
+      if(value==='Часы → поле'||value==='Замок → поле')show(false);
+    }
+    if(key==='openMotion'&&value.startsWith('GNOME'))
+      state.openTime=value==='GNOME Dialog'?100:150;
+    if(key==='closeMotion'&&value.startsWith('GNOME'))
+      state.closeTime=value==='GNOME Dialog'?100:150;
+    if(key==='timeline'){state.frame=1;state.scrub=45;}
+    if(key==='scrub'){cancelAnimationFrame(timelineRun);timelineRun=0;}
+    if(key==='layer'||key==='trigger'||key==='timeline'||key==='openMotion'||key==='closeMotion')panel();
+    if(key==='at'){
+      const marker=detail.querySelector('[data-frame="'+state.frame+'"]');
+      if(marker)marker.textContent='◆ '+value+'%';
+    }
+    idleContent();
+    renderAppearance();
+    if(key==='autoHide'||key==='trigger')scheduleAutoHide();
+    if(key==='idle'&&!shown)updateCount();
+    if(state.tab==='Bézier'){state.easing='Custom Bézier';drawCurve();}
+  }
+  function inputControl(spec) {
+    const {type,key,label}=spec;
+    const wrap=document.createElement('label');
+    wrap.className=type==='checkbox'?'ls-check':'ls-control';
+    const caption=document.createElement('span');
+    caption.textContent=label;
+    const input=document.createElement(type==='select'?'select':'input');
+    input.dataset.control=key;
+    if(type!=='select')input.type=type;
+    const current=readValue(key);
+    let output;
+    if(type==='select')spec.values.forEach(value=>input.add(new Option(value,value)));
+    if(key==='wallpaper'&&customPalette)input.add(new Option('Свои обои','Custom'));
+    if(type==='range'){
+      Object.assign(input,{min:spec.min,max:spec.max,step:spec.step});
+      output=document.createElement('output');
+      output.textContent=current+spec.unit;
+      caption.append(output);
+    }
+    if(type==='checkbox'){
+      input.checked=Boolean(current);
+      wrap.append(input,caption);
+    }else{
+      input.value=current;
+      wrap.append(caption,input);
+    }
+    const event=type==='select'||type==='checkbox'?'change':'input';
+    input.addEventListener(event,()=>{
+      const value=type==='checkbox'?input.checked:type==='range'?Number(input.value):input.value;
+      if(output)output.textContent=value+spec.unit;
+      handleControl(key,value);
+    });
+    return wrap;
+  }
+  function panelButton(label,action,extra=''){
+    const button=document.createElement('button');
+    button.type='button';
+    button.textContent=label;
+    button.className=extra;
+    button.addEventListener('click',action);
+    return button;
+  }
+  let demoDot;
+  function drawTimeline(t){
+    if(!demoDot)return;
+    const frames=timelineFrames().slice().sort((a,b)=>a.at-b.at);
+    const [first]=frames;
+    const ending=frames[frames.length-1];
+    const percent=t*100;
+    const next=frames.findIndex(frame=>frame.at>=percent);
+    const a=next===-1?ending:frames[Math.max(0,next-1)];
+    const b=next===-1?ending:frames[next];
+    const inside=b.at===a.at?0:clamp((percent-a.at)/(b.at-a.at),0,1);
+    const u=easing(inside);
+    const values=Object.fromEntries(['x','y','scale','opacity','rotate'].map(key=>[key,mix(a[key],b[key],u)]));
+    pose(demoDot,{...values,from:(percent<first.at?first:a).shape,to:b.shape,morph:u,bg:1});
+    const duration=state.timeline==='Ввод'?state.addTime:state.deleteTime;
+    readout.textContent=Math.round(percent)+'% · '+Math.round(duration*t)+' мс';
+  }
+  function playTimeline(){
+    if(!shown)show(true,false);
+    cancelAnimationFrame(timelineRun);
+    const duration=state.timeline==='Ввод'?state.addTime:state.deleteTime;
+    const start=performance.now();
+    const slider=detail.querySelector('[data-control=scrub]');
+    const animate=now=>{
+      const t=state.reduced?1:clamp((now-start)/duration,0,1);
+      state.scrub=Math.round(t*100);
+      slider.value=state.scrub;
+      slider.parentElement.querySelector('output').textContent=state.scrub+'%';
+      drawTimeline(t);
+      if(t<1)timelineRun=requestAnimationFrame(animate);
+      else timelineRun=0;
+    };
+    timelineRun=requestAnimationFrame(animate);
+  }
+  function drawCurve(){
+    const svg=detail.querySelector('.ls-curve');
+    if(!svg)return;
+    const mapX=x=>18+x*209, mapY=y=>108-y*62;
+    const d='M'+mapX(0)+' '+mapY(0)+' C'+mapX(state.x1)+' '+mapY(state.y1)+' '+mapX(state.x2)+' '+mapY(state.y2)+' '+mapX(1)+' '+mapY(1);
+    svg.querySelector('path').setAttribute('d',d);
+    [[0,0,state.x1,state.y1],[1,1,state.x2,state.y2]].forEach(([x,y,cx,cy],i)=>{
+      const line=svg.querySelectorAll('line.ls-handle')[i];
+      const dot=svg.querySelectorAll('circle')[i];
+      Object.entries({x1:mapX(x),y1:mapY(y),x2:mapX(cx),y2:mapY(cy)}).forEach(([key,value])=>line.setAttribute(key,value));
+      dot.setAttribute('cx',mapX(cx));dot.setAttribute('cy',mapY(cy));
+    });
+    detail.querySelector('.ls-morph-note').textContent='cubic-bezier('+[state.x1,state.y1,state.x2,state.y2].map(x=>x.toFixed(2)).join(', ')+')';
+  }
+  const morphPreview = () => {
+    if(dots.length>=8)clearImmediate();
+    add();
+  };
+  function playWidget(){
+    if(!shown){show(true);return;}
+    show(false);
+    const closing=widgetAnimation;
+    if(state.reduced||!closing){show(true);return;}
+    closing.finished.then(()=>{if(!shown&&widgetAnimation===closing)show(true);}).catch(()=>{});
+  }
+  function panel(){
+    find('.ls-panel h3').textContent=state.tab==='Стиль'?'Lock Screen Customizer':state.tab==='Таймлайн'?'Animation Editor':state.tab==='Bézier'?'Cubic Bézier Editor':state.tab;
+    detail.replaceChildren();
+    const grid=document.createElement('div');
+    grid.className='ls-grid';
+    const extra=document.createElement('div');
+    extra.className='ls-actions ls-extra';
+    let list=specs[state.tab];
+    if(state.tab==='Таймлайн'){
+      const scrub=inputControl(range('scrub','Позиция таймлайна',0,100,1,'%'));
+      const pointList=document.createElement('div');
+      pointList.className='ls-points';
+      timelineFrames().forEach((frame,index)=>{
+        const button=panelButton('◆ '+frame.at+'%',()=>{
+          cancelAnimationFrame(timelineRun);timelineRun=0;
+          state.frame=index;state.scrub=frame.at;panel();drawTimeline(state.scrub/100);
+        });
+        button.dataset.frame=index;
+        button.setAttribute('aria-pressed',String(index===state.frame));
+        pointList.append(button);
+      });
+      const timelineTop=document.createElement('div');
+      timelineTop.className='ls-style-wrap';
+      timelineTop.append(inputControl(select('timeline','Событие',Object.keys(timelines))),scrub,pointList);
+      detail.append(timelineTop);
+      list=[
+        range('at','Время кадра',0,100,1,'%'),shape('shape','Форма кадра'),
+        range('x','Положение X',-70,70,1,' px'),range('y','Положение Y',-70,70,1,' px'),
+        range('scale','Масштаб',0,200,1,'%'),range('opacity','Прозрачность',0,100,1,'%'),
+        range('rotate','Вращение',-180,180,5,'°')
+      ];
+      extra.append(panelButton('Проиграть',playTimeline,'ls-primary'),
+        panelButton('+ Кадр',()=>{
+          const frames=timelineFrames();
+          if(frames.length>=12)return;
+          frames.push({...frames[state.frame],at:state.scrub});
+          state.frame=frames.length-1;panel();drawTimeline(state.scrub/100);
+        }),
+        panelButton('− Кадр',()=>{
+          const frames=timelineFrames();
+          if(frames.length<=2)return;
+          frames.splice(state.frame,1);
+          state.frame=Math.min(state.frame,frames.length-1);panel();drawTimeline(state.scrub/100);
+        }));
+    }
+    if(state.tab==='Bézier'){
+      const chart=document.createElement('div');
+      chart.innerHTML='<svg class="ls-curve" viewBox="0 0 245 140" role="img" aria-label="Кривая интерполяции"><line x1="18" y1="108" x2="227" y2="108" stroke="#575166"/><line x1="18" y1="108" x2="18" y2="46" stroke="#575166"/><line class="ls-handle" stroke="#8b76b4"/><line class="ls-handle" stroke="#8b76b4"/><path fill="none" stroke="currentColor" stroke-width="2.5"/><circle r="4" fill="currentColor"/><circle r="4" fill="currentColor"/></svg><p class="ls-morph-note"></p>';
+      detail.append(chart);
+      grid.classList.add('ls-extra');
+      extra.append(panelButton('Проиграть на поле',()=>{state.easing='Custom Bézier';playWidget();},'ls-primary'));
+    }
+    if(state.tab==='Градиент поля'){
+      const upload=document.createElement('label');
+      upload.className='ls-control ls-extra';
+      upload.textContent='Загрузить свои обои';
+      const input=document.createElement('input');
+      input.type='file';
+      input.accept='image/*';
+      input.addEventListener('change',()=>loadWallpaper(input.files[0]));
+      upload.append(input);
+      const swatches=document.createElement('div');
+      swatches.className='ls-palette';
+      swatches.setAttribute('aria-hidden','true');
+      for(let i=0;i<3;i++)swatches.append(document.createElement('i'));
+      extra.append(upload,swatches);
+      extra.className='ls-extra';
+      extra.append(panelButton('Проверить сдвиг',morphPreview,'ls-primary'));
+    }
+    if(state.tab==='Подложки символов')extra.append(panelButton('Проверить подложку',morphPreview,'ls-primary'));
+    if(state.tab==='Character Lab'){
+      extra.append(panelButton('Проверить морфинг',morphPreview,'ls-primary'));
+    }
+    if(state.tab==='Animation Lab'){
+      extra.append(panelButton('Проиграть переход',playWidget,'ls-primary'),
+        panelButton('Ошибка',()=>simulate('error')),panelButton('Проверка',()=>simulate('wait')),
+        panelButton('Успех',()=>simulate('ok')));
+    }
+    if(state.tab==='Deletion Lab'){
+      extra.append(panelButton('Заполнить поле',fillDemo),panelButton('Пустой Backspace',()=>{clearImmediate();simulate('empty');}));
+    }
+    list.forEach(spec=>grid.append(inputControl(spec)));
+    detail.append(grid);
+    if(extra.childElementCount)detail.append(extra);
+    if(state.tab==='Bézier')drawCurve();
+  }
+  function fillDemo(){
+    stopSamples();clearImmediate();show(true);
+    for(let i=0;i<6;i++)add(false);
+  }
+  function switchTab(tab){
+    if(state.tab===tab)return;
+    stopSamples();
+    cancelAnimationFrame(timelineRun);timelineRun=0;
+    if(demoDot){demoDot.node.remove();demoDot=null;}
+    state.tab=tab;
+    nav.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.tab===tab)));
+    if(tab==='Таймлайн'){
+      clearImmediate();show(true,false);demoDot=makeDot();slots.append(demoDot.node);
+    }
+    if(tab==='Deletion Lab'&&!dots.length)fillDemo();
+    if(tab==='Animation Lab'&&!dots.length)for(let i=0;i<4;i++)add(false);
+    if(tab==='Стиль'&&!dots.length)for(let i=0;i<4;i++)add(false);
+    if((tab==='Градиент поля'||tab==='Подложки символов')&&!dots.length)for(let i=0;i<4;i++)add(false);
+    if(tab==='Widget Builder'&&!dots.length)for(let i=0;i<4;i++)add(false);
+    root.querySelectorAll('[data-action]:not([data-action=toggle])').forEach(button=>{button.hidden=tab==='Таймлайн';});
+    panel();renderAppearance();updateCount();scheduleAutoHide();
+  }
+  function runSamples(){
+    if(!shown)show(true);
+    stopSamples();
+    clearImmediate();
+    let count=0;
+    add();
+    sampleTimer=setInterval(()=>{add();if(++count>=5)stopSamples();},86);
+  }
+  function pulse(kind,frames,duration){
+    if(state.reduced)return;
+    eventOverlay.dataset.kind=kind;
+    overlayAnimation=eventOverlay.animate(frames,{duration,easing:'ease-out'});
+  }
+  function simulate(result){
+    clearTimeout(resultTimer);
+    effectAnimation?.cancel();
+    overlayAnimation?.cancel();
+    if(!shown)show(true);
+    const shift=(values,duration)=>{
+      if(!state.reduced)effectAnimation=field.animate(values.map(x=>({transform:'translateX('+x+'px)'})),{duration,easing:'ease-out'});
+    };
+    if(result==='error'){
+      if(dots.length)deleteDots(true);
+      readout.textContent='Демо · неверный пароль';
+      const intensity=state.errorMotion==='Красный импульс'?1:.48;
+      pulse('error',[{opacity:0},{opacity:intensity,offset:.22},{opacity:0}],260);
+      if(state.errorMotion==='Короткая дрожь')shift([0,-8,6,-3,0],210);
+      if(state.errorMotion==='Двойной сдвиг')shift([0,-10,0,-6,0],250);
+    }else if(result==='wait'){
+      readout.textContent='Демо · обработка';
+      if(state.waitMotion==='Сканирующий блик')pulse('wait',[
+        {clipPath:'inset(0 94% 0 0)',opacity:0},
+        {clipPath:'inset(0 59% 0 8%)',opacity:.62,offset:.25},
+        {clipPath:'inset(0 4% 0 66%)',opacity:.62,offset:.75},
+        {clipPath:'inset(0 0 0 95%)',opacity:0}
+      ],510);
+      if(state.waitMotion==='Мягкое дыхание'&&!state.reduced)effectAnimation=field.animate(
+        [{filter:'brightness(1)'},{filter:'brightness(1.35)'},{filter:'brightness(1)'}],{duration:520});
+      if(state.waitMotion==='Бегущая точка'&&!state.reduced){
+        if(!dots.length)pulse('empty',[{opacity:0},{opacity:.65},{opacity:0}],320);
+        dots.forEach((dot,i)=>dot.svg.animate(
+          [{translate:'0 0'},{translate:'0 -5px'},{translate:'0 0'}],{duration:195,delay:i*48}));
+      }
+    }else if(result==='empty'){
+      if(state.emptyMotion==='Без эффекта'){updateCount();return;}
+      readout.textContent='Backspace · поле пустое';
+      if(state.emptyMotion==='Лёгкий толчок')shift([0,-4,0],145);
+      if(state.emptyMotion==='Вспышка рамки')pulse('empty',[{opacity:0},{opacity:.9,offset:.24},{opacity:0}],170);
+      if(state.emptyMotion==='Пружина'&&!state.reduced)effectAnimation=field.animate(
+        [{transform:'none'},{transform:'scale(.96,1.04)'},{transform:'scale(1.015,.985)'},{transform:'none'}],
+        {duration:200,easing:'ease-out'});
+    }else{
+      readout.textContent='Демо · успешно';
+      resultTimer=setTimeout(()=>show(false),340);
+      return;
+    }
+    resultTimer=setTimeout(updateCount,690);
+  }
+  const nav=find('nav');
+  tabs.forEach(tab=>{
+    const button=panelButton(tab,()=>switchTab(tab));
+    button.dataset.tab=tab;
+    button.setAttribute('aria-pressed',String(state.tab===tab));
+    nav.append(button);
+  });
+  toggleButton.addEventListener('click',()=>{if(shown)stopSamples();show(!shown);});
+  find('[data-action=add]').addEventListener('click',morphPreview);
+  find('[data-action=delete]').addEventListener('click',()=>{stopSamples();deleteDots();});
+  find('[data-action=clear]').addEventListener('click',()=>deleteDots(true));
+  find('[data-action=sample]').addEventListener('click',runSamples);
+  find('.ls-submit').addEventListener('click',()=>simulate('wait'));
+  stageButton.addEventListener('click',()=>{
+    if(state.tab==='Таймлайн'){playTimeline();return;}
+    if(state.tab==='Animation Lab'&&state.trigger!=='Всегда видно'){show(!shown);return;}
+    if(!shown){show(true);return;}
+    stageButton.focus();
+  });
+  stage.addEventListener('keydown',event=>{
+    if(event.target!==stageButton || event.altKey || event.ctrlKey || event.metaKey || event.isComposing)return;
+    const {key}=event;
+    if(key==='Enter'){
+      event.preventDefault();
+      if(state.tab==='Таймлайн'){playTimeline();return;}
+      if(!shown){if(state.trigger!=='Клик')show(true);}
+      else simulate('wait');
+    }else if(key==='Escape'){
+      event.preventDefault();
+      if(state.trigger!=='Всегда видно')show(false);
+    }else if(state.tab!=='Таймлайн'&&key==='Backspace'){
+      event.preventDefault();stopSamples();deleteDots();
+    }else if(state.tab!=='Таймлайн'&&key.length===1){
+      event.preventDefault();
+      if(shown)add();
+      else if(state.trigger==='Любая клавиша'){show(true);add();}
+    }
+  });
+  idleContent();
+  renderAppearance();
+  panel();
+  for(let i=0;i<4;i++)add(false);
+})();
+</script>
+
+</body>
+</html>

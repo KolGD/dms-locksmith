@@ -1,0 +1,13 @@
+{
+  "id": "locksmith",
+  "name": "Locksmith Labs",
+  "description": "Preview and edit lock-screen presets in DMS Settings. Switch the native password field between DMS and Locksmith with the optional DMS 2.1.2 adapter.",
+  "version": "0.2.0",
+  "author": "KolGD",
+  "type": "daemon",
+  "component": "./LocksmithPlugin.qml",
+  "settings": "./Settings.qml",
+  "icon": "lock",
+  "requires_dms": ">=2.1.2",
+  "permissions": ["settings_read", "settings_write"]
+}

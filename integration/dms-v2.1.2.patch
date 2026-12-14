@@ -1,0 +1,584 @@
+--- a/quickshell/Modules/Lock/Widgets/LockAuthWidget.qml
++++ b/quickshell/Modules/Lock/Widgets/LockAuthWidget.qml
+@@ -6,6 +6,7 @@
+ import Quickshell
+ import qs.Common
+ import qs.Services
++import qs.Modules.BuiltinDesktopPlugins as Builtins
+ import qs.DCommon.Widgets
+ import qs.DCommon.Session
+ import "../../../Common/KeyUtils.js" as KeyUtils
+@@ -21,10 +22,12 @@
+     readonly property string profileVisibility: cfg.profileVisibility ?? (cfg.showProfileImage === false ? "never" : "always")
+     readonly property string passwordVisibility: cfg.passwordVisibility ?? (cfg.showPasswordField === false ? "typing" : "always")
+     readonly property bool inputRevealed: lockHost?.inputRevealed ?? false
+-    readonly property bool authVisible: demoMode || inputRevealed || passwordBuffer.length > 0 || authenticating || unlocking || failed || (pam?.u2fPending ?? false) || currentAuthFeedbackText() !== ""
++    readonly property bool authVisible: demoMode || inputRevealed || (!locksmithHideUntilTyping && passwordBuffer.length > 0) || authenticating || unlocking || (pam?.u2fPending ?? false)
++        || (locksmithHideUntilTyping && (pam?.awaitingUserInput ?? false))
++        || ((!locksmithHideUntilTyping || !locksmithDismissed || authFeedbackIsHint()) && (failed || currentAuthFeedbackText() !== ""))
+     readonly property bool showProfileImage: profileVisibility === "always" || (profileVisibility === "typing" && authVisible)
+     readonly property bool showPasswordField: passwordVisibility === "always" || authVisible
+-    readonly property string style: cfg.style ?? "expressive"
++    readonly property string style: locksmithReady ? "pill" : (cfg.style ?? "expressive")
+     readonly property bool contained: style === "pill" || style === "expressive"
+     readonly property bool dots: style === "dots"
+     readonly property bool ring: style === "ring"
+@@ -36,10 +39,95 @@
+     readonly property string morphShape: morphShapes[passwordBuffer.length % morphShapes.length]
+     readonly property real ringSize: LockMetrics.fieldHeight * 2.5
+     readonly property real ringStroke: Theme.spacingS
++    // Optional Locksmith visual adapter. Missing/disabled plugin leaves stock visuals intact.
++    property bool locksmithOptIn: PluginService.loadPluginData("locksmith", "fieldAdapterEnabled", false) === true
++    readonly property bool locksmithRequested: locksmithOptIn && PluginService.isPluginLoaded("locksmith")
++        && !(lockHost?.greeterPreview ?? false)
++    readonly property bool locksmithReady: locksmithLoader.status === Loader.Ready
++        && (locksmithLoader.item?.adapterVersion ?? 0) >= 2
++    readonly property bool locksmithMaskActive: locksmithReady && (locksmithLoader.item?.canDrawMask ?? false)
++    readonly property Component locksmithMark: locksmithReady ? (locksmithLoader.item.fieldMark ?? null) : null
++
++    readonly property bool locksmithHideUntilTyping: locksmithReady && !demoMode && passwordVisibility === "typing"
++    readonly property int locksmithAutoHideSeconds: locksmithHideUntilTyping ? (locksmithLoader.item?.autoHideSeconds ?? 0) : 0
++    readonly property bool locksmithAnimated: locksmithHideUntilTyping && (locksmithLoader.item?.drivesHostTransition ?? false)
++    readonly property var locksmithPose: locksmithAnimated ? locksmithLoader.item?.hostFieldPose : null
++    readonly property var locksmithClockInstance: SettingsData.lockWidgetInstance("desktopClock")
++    readonly property var locksmithDateInstance: SettingsData.lockWidgetInstance("lockDate")
++    property bool locksmithDismissed: false
++
++    onInputRevealedChanged: {
++        if (inputRevealed)
++            locksmithDismissed = false;
++    }
++
++    Timer {
++        id: locksmithAutoHide
++        interval: root.locksmithAutoHideSeconds * 1000
++        running: root.locksmithAutoHideSeconds > 0 && root.inputRevealed
++            && !root.authenticating && !root.unlocking && !(root.pam?.u2fPending ?? false)
++            && !(root.pam?.awaitingUserInput ?? false) && !keyboardController.isKeyboardActive
++        onTriggered: {
++            root.locksmithDismissed = true;
++            passwordBox.showPassword = false;
++            root.lockHost.setInputRevealed(false);
++        }
++    }
++
++    function dismissLocksmithInput() {
++        if (!locksmithHideUntilTyping || unlocking)
++            return false;
++        if (pam?.u2fPending) {
++            pam.cancelU2fPending();
++            return true;
++        }
++        if (keyboardController.isKeyboardActive)
++            keyboardController.hide();
++        if (authenticating || (pam?.awaitingUserInput ?? false))
++            return true;
++        passwordField.clear();
++        passwordBox.showPassword = false;
++        locksmithDismissed = true;
++        lockHost.setInputRevealed(false);
++        focusPasswordField();
++        return true;
++    }
++
++    // Artwork only. The parent DMS control owns its input and accessible action.
++    component LocksmithControl: Loader {
++        id: control
++        required property string kind
++        property bool button: false
++        property bool highlighted: false
++        anchors.centerIn: parent
++        width: Math.min(parent.width, 24)
++        height: Math.min(parent.height, 24)
++        Binding {
++            target: control.item
++            property: "kind"
++            value: control.kind
++            when: control.status === Loader.Ready
++        }
++        Binding {
++            target: control.item
++            property: "button"
++            value: control.button
++            when: control.status === Loader.Ready
++        }
++        Binding {
++            target: control.item
++            property: "highlighted"
++            value: control.highlighted
++            when: control.status === Loader.Ready
++        }
++    }
++
+     property int typedCount: 0
+     property real keyAngle: 0
+ 
+     onPasswordBufferChanged: {
++        if (locksmithAutoHide.running)
++            locksmithAutoHide.restart();
+         const grew = passwordBuffer.length > typedCount;
+         typedCount = passwordBuffer.length;
+         if (!grew || demoMode)
+@@ -64,7 +152,11 @@
+     readonly property string pamState: lockHost?.pamState ?? ""
+     readonly property string passwordBuffer: lockHost?.passwordBuffer ?? ""
+ 
+-    implicitWidth: ring ? ringSize : Math.min(LockMetrics.passwordRowWidth, (lockHost?.width ?? LockMetrics.passwordRowWidth) - Theme.spacingXL * 2)
++    readonly property real locksmithRowWidth: locksmithReady
++        ? locksmithLoader.item.fieldWidth
++            + (showProfileImage && locksmithLoader.item.showAvatar ? locksmithLoader.item.avatarSize + Theme.spacingM : 0)
++        : LockMetrics.passwordRowWidth
++    implicitWidth: ring ? ringSize : Math.min(locksmithRowWidth, (lockHost?.width ?? locksmithRowWidth) - Theme.spacingXL * 2)
+     implicitHeight: passwordLayout.implicitHeight
+     // Feedback and the caps lock warning hang below the box so centring the box centres the field.
+     readonly property real bottomOverflow: Theme.spacingS + Math.max(capsLockRow.implicitHeight, authFeedbackText.height)
+@@ -144,7 +236,11 @@
+         enabled: root.lockHost !== null
+ 
+         function onAuthFailed() {
+-            errorShake.restart();
++            root.locksmithDismissed = false;
++            if (root.locksmithReady)
++                locksmithLoader.item.authFailed();
++            else
++                errorShake.restart();
+             passwordBox.showPassword = false;
+             passwordField.clear();
+         }
+@@ -335,12 +431,14 @@
+             LayoutMirroring.childrenInherit: true
+             spacing: Theme.spacingM
+             Layout.fillWidth: true
++            Layout.maximumWidth: root.locksmithReady ? root.locksmithRowWidth : Infinity
++            Layout.alignment: root.locksmithReady ? Qt.AlignHCenter : Qt.AlignLeft
+ 
+             DCircularImage {
+-                Layout.preferredWidth: LockMetrics.avatarSize
+-                ringWidth: Theme.avatarRingWidth
++                Layout.preferredWidth: root.locksmithReady ? locksmithLoader.item.avatarSize : LockMetrics.avatarSize
++                ringWidth: root.locksmithReady ? 0 : Theme.avatarRingWidth
+                 ringColor: Theme.avatarRingColor
+-                Layout.preferredHeight: LockMetrics.fieldHeight
++                Layout.preferredHeight: root.locksmithReady ? locksmithLoader.item.avatarSize : LockMetrics.fieldHeight
+                 imageSource: {
+                     if (PortalService.profileImage === "")
+                         return "";
+@@ -349,7 +447,7 @@
+                     return PortalService.profileImage;
+                 }
+                 fallbackIcon: "material:person"
+-                visible: root.showProfileImage && !root.ring
++                visible: root.showProfileImage && !root.ring && (!root.locksmithReady || locksmithLoader.item.showAvatar)
+             }
+ 
+             Rectangle {
+@@ -358,28 +456,47 @@
+                 property bool showPassword: false
+                 property real errorOffset: 0
+                 readonly property bool focusRingShown: passwordField.activeFocus && Theme.focusRingWidth > 0
+-                transform: Translate {
+-                    x: Math.max(-LockMetrics.shakeDistance, Math.min(LockMetrics.shakeDistance, passwordBox.errorOffset))
+-                }
++                transform: [
++                    Translate {
++                        x: (root.locksmithPose?.[0] ?? 0) + Math.max(-LockMetrics.shakeDistance, Math.min(LockMetrics.shakeDistance, passwordBox.errorOffset))
++                        y: root.locksmithPose?.[1] ?? 0
++                    },
++                    Scale {
++                        origin.x: passwordBox.width / 2
++                        origin.y: passwordBox.height / 2
++                        xScale: root.locksmithPose?.[2] ?? 1
++                        yScale: root.locksmithPose?.[3] ?? 1
++                    },
++                    Rotation {
++                        origin.x: passwordBox.width / 2
++                        origin.y: passwordBox.height / 2
++                        angle: root.locksmithPose?.[4] ?? 0
++                    }
++                ]
+ 
+                 Layout.fillWidth: true
+-                Layout.preferredHeight: root.ring ? 0 : LockMetrics.fieldHeight
++                Layout.preferredHeight: root.locksmithReady ? Math.max(Theme.buttonHeightXS, locksmithLoader.item.fieldHeight) : (root.ring ? 0 : LockMetrics.fieldHeight)
+                 radius: root.style === "expressive" ? Theme.cornerRadiusXL : Theme.fullRadius(width, height)
+                 color: {
++                    if (root.locksmithReady)
++                        return "transparent";
+                     if (!root.contained)
+                         return "transparent";
+                     return root.style === "expressive" ? Theme.surfaceContainerHigh : Theme.cardSurface;
+                 }
+                 border.width: {
++                    if (root.locksmithReady)
++                        return 0;
+                     if (!root.contained)
+                         return 0;
+                     return focusRingShown ? Math.max(Theme.outlineWidth, Theme.focusRingWidth) : Theme.layerOutlineWidth;
+                 }
+                 border.color: focusRingShown ? Theme.focusRingColor : Theme.outlineMedium
+                 Accessible.name: I18n.tr("Password")
+-                opacity: root.showPasswordField ? 1 : 0
++                opacity: root.locksmithPose?.[5] ?? (root.showPasswordField ? 1 : 0)
+ 
+                 Behavior on opacity {
++                    enabled: !root.locksmithAnimated
+                     NumberAnimation {
+                         duration: LockMetrics.effectsDuration
+                         easing.type: Easing.BezierSpline
+@@ -409,6 +526,72 @@
+                     }
+                 }
+ 
++                Connections {
++                    target: PluginService
++                    function onPluginDataChanged(pluginId) {
++                        if (pluginId === "locksmith")
++                            root.locksmithOptIn = PluginService.loadPluginData("locksmith", "fieldAdapterEnabled", false) === true;
++                    }
++                }
++
++                Loader {
++                    id: locksmithLoader
++                    anchors.fill: parent
++                    active: root.locksmithRequested
++                    source: active
++                        ? PluginService.pluginComponentUrl("locksmith", PluginService.getPluginPath("locksmith") + "/integration/DmsFieldAdapter.qml")
++                        : ""
++                    Binding {
++                        target: root.locksmithAnimated ? locksmithLoader.item : null
++                        property: "hostFieldShown"
++                        value: root.showPasswordField
++                        when: root.locksmithAnimated
++                    }
++                    // Native input, reveal, keyboard, security-key and submit controls stay above this item.
++                    Binding {
++                        target: locksmithLoader.item
++                        property: "characterCount"
++                        value: root.demoMode ? 6 : root.passwordBuffer.length
++                        when: root.locksmithReady
++                    }
++                    Binding {
++                        target: locksmithLoader.item
++                        property: "authState"
++                        value: root.unlocking ? "success" : root.authenticating ? "processing" : root.failed ? "error" : "idle"
++                        when: root.locksmithReady
++                    }
++                    Binding {
++                        target: locksmithLoader.item
++                        property: "maskVisible"
++                        value: !passwordBox.showPassword && !root.unlocking && !(root.pam?.u2fPending ?? false)
++                        when: root.locksmithReady
++                    }
++                    Binding {
++                        target: locksmithLoader.item
++                        property: "maskLeft"
++                        value: passwordViewport.x
++                        when: root.locksmithReady
++                    }
++                    Binding {
++                        target: locksmithLoader.item
++                        property: "maskRight"
++                        value: passwordBox.width - passwordViewport.x - passwordViewport.width
++                        when: root.locksmithReady
++                    }
++                    Binding {
++                        target: locksmithLoader.item
++                        property: "cursorPosition"
++                        value: root.demoMode ? 6 : passwordField.cursorPosition
++                        when: root.locksmithReady
++                    }
++                    Binding {
++                        target: locksmithLoader.item
++                        property: "allSelected"
++                        value: passwordField.allSelected
++                        when: root.locksmithReady
++                    }
++                }
++
+                 Item {
+                     id: dotViewport
+                     anchors.left: parent.left
+@@ -474,6 +657,7 @@
+                     anchors.leftMargin: root.morph ? Theme.spacingS : Theme.spacingM
+                     anchors.verticalCenter: parent.verticalCenter
+                     visible: !root.dots && !root.ring && !root.minimal
++                        && (root.locksmithMark === null || lockIcon.name !== "lock" || locksmithLoader.item.showLockIcon)
+                     width: !visible ? 0 : (root.morph ? LockMetrics.fieldHeight - Theme.spacingS * 2 : Theme.iconSizeSmall)
+                     height: root.morph ? width : Theme.iconSizeSmall
+ 
+@@ -521,11 +705,18 @@
+                         running: visible
+                     }
+ 
++                    LocksmithControl {
++                        id: locksmithLock
++                        sourceComponent: root.locksmithMark
++                        kind: lockIcon.name === "hourglass_empty" ? "pending" : lockIcon.name
++                        visible: !(root.pam?.authBusy ?? false)
++                    }
++
+                     DIcon {
+                         id: lockIcon
+ 
+                         anchors.centerIn: parent
+-                        visible: !(root.morph && root.authenticating)
++                        visible: locksmithLock.status !== Loader.Ready && !(root.morph && root.authenticating)
+                         name: {
+                             if (!root.pam)
+                                 return "lock";
+@@ -622,8 +813,11 @@
+                         if (deleteSelection())
+                             return;
+                         clampCursorPosition();
+-                        if (cursorPosition === 0)
+-                            return;
++                        if (cursorPosition === 0) {
++                            if (text.length === 0 && locksmithLoader.item)
++                                locksmithLoader.item.emptyBackspace();
++                            return;
++                        }
+                         const pos = cursorPosition;
+                         root.lockHost.passwordEdited(text.slice(0, pos - 1) + text.slice(pos));
+                         cursorPosition = pos - 1;
+@@ -724,6 +918,10 @@
+                         }
+ 
+                         if (event.key === Qt.Key_Escape) {
++                            if (root.dismissLocksmithInput()) {
++                                event.accepted = true;
++                                return;
++                            }
+                             if (keyboardController.isKeyboardActive) {
+                                 keyboardController.hide();
+                                 event.accepted = true;
+@@ -798,6 +996,11 @@
+                         switch (event.key) {
+                         case Qt.Key_Return:
+                         case Qt.Key_Enter:
++                            if (root.locksmithHideUntilTyping && !root.showPasswordField) {
++                                root.lockHost.setInputRevealed(true);
++                                event.accepted = true;
++                                return;
++                            }
+                             accepted();
+                             event.accepted = true;
+                             return;
+@@ -906,6 +1109,8 @@
+                             return "";
+                         if (root.pam.authPromptText !== "")
+                             return root.pam.authPromptText;
++                        if (root.locksmithReady)
++                            return locksmithLoader.item.placeholderText;
+                         return I18n.tr("Password", "lock screen password field placeholder") + "…";
+                     }
+                     color: {
+@@ -1005,6 +1210,9 @@
+                         font.pixelSize: passwordBox.showPassword ? Theme.fontSizeMedium : (root.contained ? Theme.fontSizeLarge : Theme.fontSizeXLarge)
+                         opacity: (root.demoMode || root.passwordBuffer.length > 0) ? 1 : 0
+ 
++                        // Keep native layout, input focus and selection when the mask takes over.
++                        visible: !root.locksmithMaskActive
++
+                         onTextChanged: {
+                             cursorPosition = passwordField.cursorPosition;
+                             if (passwordField.allSelected)
+@@ -1026,8 +1234,11 @@
+                     DTextCursor {
+                         id: passwordCursor
+ 
+-                        x: passwordDisplay.x + passwordDisplay.cursorRectangle.x
++                        x: root.locksmithMaskActive
++                            ? (locksmithLoader.item?.cursorX ?? passwordDisplay.x + passwordDisplay.cursorRectangle.x)
++                            : passwordDisplay.x + passwordDisplay.cursorRectangle.x
+                         y: passwordDisplay.y + passwordDisplay.cursorRectangle.y
++                            + (root.locksmithMaskActive ? (locksmithLoader.item?.cursorOffsetY ?? 0) : 0)
+                         height: passwordDisplay.cursorRectangle.height
+                         shown: !root.demoMode && root.showPasswordField && !root.ring && passwordField.activeFocus && !(root.pam?.authBusy ?? false) && !(root.pam?.u2fPending ?? false) && !root.unlocking
+ 
+@@ -1052,7 +1263,14 @@
+                     anchors.right: virtualKeyboardButton.visible ? virtualKeyboardButton.left : (securityKeyButton.visible ? securityKeyButton.left : (enterButton.visible ? enterButton.left : (loadingSpinner.visible ? loadingSpinner.left : parent.right)))
+                     anchors.rightMargin: 0
+                     anchors.verticalCenter: parent.verticalCenter
+-                    iconName: parent.showPassword ? "visibility_off" : "visibility"
++                    iconName: locksmithReveal.status === Loader.Ready ? "" : (parent.showPassword ? "visibility_off" : "visibility")
++                    LocksmithControl {
++                        id: locksmithReveal
++                        sourceComponent: root.locksmithMark
++                        kind: passwordBox.showPassword ? "hide" : "reveal"
++                        button: true
++                        highlighted: passwordBox.showPassword
++                    }
+                     buttonSize: Theme.buttonHeightXS
+                     visible: !root.demoMode && !root.ring && !root.minimal && root.passwordBuffer.length > 0 && !(root.pam?.authBusy ?? false) && !root.unlocking
+                     enabled: visible
+@@ -1067,7 +1285,14 @@
+                     anchors.right: enterButton.visible ? enterButton.left : (loadingSpinner.visible ? loadingSpinner.left : parent.right)
+                     anchors.rightMargin: 0
+                     anchors.verticalCenter: parent.verticalCenter
+-                    iconName: "passkey"
++                    iconName: locksmithKey.status === Loader.Ready ? "" : ("passkey")
++                    LocksmithControl {
++                        id: locksmithKey
++                        sourceComponent: root.locksmithMark
++                        kind: "passkey"
++                        button: true
++                        highlighted: false
++                    }
+                     buttonSize: Theme.buttonHeightXS
+                     visible: root.canStartSecurityKeyUnlock() && !root.ring
+                     enabled: visible && root.showPasswordField
+@@ -1078,6 +1303,8 @@
+                 LockActionButton {
+                     id: virtualKeyboardButton
+                     Keys.onEscapePressed: {
++                        if (root.dismissLocksmithInput())
++                            return;
+                         keyboardController.hide();
+                         passwordField.forceActiveFocus();
+                     }
+@@ -1089,10 +1316,17 @@
+                     anchors.right: securityKeyButton.visible ? securityKeyButton.left : (enterButton.visible ? enterButton.left : (loadingSpinner.visible ? loadingSpinner.left : parent.right))
+                     anchors.rightMargin: securityKeyButton.visible || enterButton.visible ? 0 : Theme.spacingS
+                     anchors.verticalCenter: parent.verticalCenter
+-                    iconName: "keyboard"
++                    iconName: locksmithKeyboard.status === Loader.Ready ? "" : ("keyboard")
++                    LocksmithControl {
++                        id: locksmithKeyboard
++                        sourceComponent: root.locksmithMark
++                        kind: "keyboard"
++                        button: true
++                        highlighted: keyboardController.isKeyboardActive
++                    }
+                     buttonSize: Theme.buttonHeightXS
+-                    visible: !root.demoMode && !root.ring && !root.minimal && !(root.pam?.authBusy ?? false) && !root.unlocking && !(root.pam?.u2fPending ?? false)
+-                    enabled: visible && root.showPasswordField
++                    visible: (!root.demoMode || root.locksmithMark !== null) && !root.ring && !root.minimal && !(root.pam?.authBusy ?? false) && !root.unlocking && !(root.pam?.u2fPending ?? false)
++                    enabled: !root.demoMode && visible && root.showPasswordField
+                     onClicked: {
+                         if (keyboardController.isKeyboardActive)
+                             keyboardController.hide();
+@@ -1111,12 +1345,18 @@
+                     height: Theme.iconSize
+                     visible: !root.demoMode && !root.ring && !root.morph && ((root.pam?.authBusy ?? false) || root.unlocking)
+ 
++                    LocksmithControl {
++                        id: locksmithStatus
++                        sourceComponent: root.locksmithMark
++                        kind: root.unlocking ? "success" : "busy"
++                    }
++
+                     DIcon {
+                         anchors.centerIn: parent
+                         name: "check_circle"
+                         size: Theme.iconSizeSmall
+                         color: root.accentColor
+-                        visible: root.unlocking
++                        visible: locksmithStatus.status !== Loader.Ready && root.unlocking
+ 
+                         opacity: root.unlocking ? 1 : 0
+                         Behavior on opacity {
+@@ -1133,7 +1373,7 @@
+                         size: Theme.iconSize
+                         contained: root.style === "expressive"
+                         color: root.style === "expressive" ? Theme.onPrimaryContainer : root.accentColor
+-                        visible: (root.pam?.authBusy ?? false) && !root.unlocking
++                        visible: locksmithStatus.status !== Loader.Ready && (root.pam?.authBusy ?? false) && !root.unlocking
+                         running: visible
+                     }
+                 }
+@@ -1147,7 +1387,14 @@
+                     anchors.right: parent.right
+                     anchors.rightMargin: Theme.spacingXXS
+                     anchors.verticalCenter: parent.verticalCenter
+-                    iconName: "keyboard_return"
++                    iconName: locksmithSubmit.status === Loader.Ready ? "" : ("keyboard_return")
++                    LocksmithControl {
++                        id: locksmithSubmit
++                        sourceComponent: root.locksmithMark
++                        kind: "submit"
++                        button: true
++                        highlighted: false
++                    }
+                     buttonSize: Theme.buttonHeightXS
+                     visible: !root.ring && !root.minimal && (root.demoMode || (!(root.pam?.authBusy ?? false) && !root.unlocking && !(root.pam?.u2fPending ?? false)))
+                     enabled: !root.demoMode && root.showPasswordField
+@@ -1237,6 +1484,33 @@
+         }
+     }
+ 
++    Loader {
++        anchors.centerIn: parent
++        opacity: 1 - passwordBox.opacity
++        active: root.locksmithHideUntilTyping && opacity > 0
++        sourceComponent: Column {
++            spacing: Theme.spacingS
++
++            Builtins.DesktopClockWidget {
++                id: idleClock
++                width: Math.min(defaultWidth, root.lockHost?.width ?? defaultWidth)
++                height: width * defaultHeight / defaultWidth
++                lockScreen: true
++                lockHost: root.lockHost
++                instanceData: ({
++                    config: root.locksmithClockInstance?.config ?? { style: "expressive" }
++                })
++            }
++
++            LockDateWidget {
++                anchors.right: parent.right
++                visible: root.locksmithDateInstance !== null && root.locksmithDateInstance.enabled !== false && !idleClock.showDate
++                lockHost: root.lockHost
++                instanceData: root.locksmithDateInstance
++            }
++        }
++    }
++
+     MouseArea {
+         anchors.fill: parent
+         visible: !root.demoMode && !root.showPasswordField
+--- a/quickshell/Services/PluginService.qml
++++ b/quickshell/Services/PluginService.qml
+@@ -12,6 +12,7 @@
+ Singleton {
+     id: root
+     readonly property var log: Log.scoped("PluginService")
++    readonly property int locksmithFieldAdapterVersion: 2
+ 
+     property var availablePlugins: ({})
+     property var loadedPlugins: ({})
+--- a/quickshell/Modules/Lock/LockScreenContent.qml
++++ b/quickshell/Modules/Lock/LockScreenContent.qml
+@@ -148,6 +148,10 @@
+             event.accepted = true;
+             return;
+         }
++        if (event.key === Qt.Key_Escape && authWidget?.dismissLocksmithInput?.()) {
++            event.accepted = true;
++            return;
++        }
+         if (event.key !== Qt.Key_Escape || !editorLoader.item)
+             return;
+         editorLoader.item.dismiss();
+--- a/quickshell/Modules/Plugins/WidgetEditLayer.qml
++++ b/quickshell/Modules/Plugins/WidgetEditLayer.qml
+@@ -22,6 +22,9 @@
+     readonly property var screen: Quickshell.screens.find(s => s.name === screenName) ?? null
+     readonly property string listKey: greeter ? "greeterWidgetInstances" : (lockScreen ? "lockScreenWidgetInstances" : "desktopWidgetInstances")
+     readonly property var instances: (greeter ? SettingsData.greeterWidgetInstances : (lockScreen ? SettingsData.lockScreenWidgetInstances : SettingsData.desktopWidgetInstances)) || []
++    readonly property bool locksmithClockAtPassword: lockScreen && !editMode && !greeter && (lockHost?.authWidget?.locksmithHideUntilTyping ?? false)
++    readonly property string locksmithClockId: locksmithClockAtPassword ? SettingsData.lockWidgetInstance("desktopClock")?.id ?? "" : ""
++    readonly property string locksmithDateId: locksmithClockAtPassword ? SettingsData.lockWidgetInstance("lockDate")?.id ?? "" : ""
+     readonly property string screenKey: SettingsData.getScreenDisplayName(screen)
+     property var _gridSettingsTrigger: lockScreen ? SessionData.lockScreenWidgetGridSettings : SessionData.desktopWidgetGridSettings
+     readonly property int gridSize: {
+@@ -331,7 +334,9 @@
+             hostLayer: root
+             lockHost: root.lockHost
+             editMode: root.editMode
+-            visible: liveInstanceData.enabled !== false && DesktopWidgetRegistry.showsOnScreen(liveInstanceData.config?.displayPreferences, root.screen)
++            visible: liveInstanceData.enabled !== false
++                && liveInstanceData.id !== root.locksmithClockId && liveInstanceData.id !== root.locksmithDateId
++                && DesktopWidgetRegistry.showsOnScreen(liveInstanceData.config?.displayPreferences, root.screen)
+             z: interacting ? repeater.count + 1 : repeater.count - index
+             onRemoveRequested: SettingsData.removeDesktopWidgetInstance(liveInstanceData.id)
+             onOptionsRequested: root.optionsRequested(liveInstanceData.id)

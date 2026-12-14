@@ -1,0 +1,188 @@
+{
+  "version": 1,
+  "appearance": {
+    "style": "Classic Pill",
+    "width": 280,
+    "height": 52,
+    "radius": 28,
+    "alpha": 94,
+    "gap": 6,
+    "size": 14,
+    "stroke": 1,
+    "color": "#352b4b",
+    "ink": "#eee2ff",
+    "line": "#ac91da",
+    "idle": "Часы",
+    "trigger": "Enter",
+    "openMotion": "Spring",
+    "closeMotion": "GNOME Window",
+    "openTime": 440,
+    "closeTime": 150,
+    "autoHide": 0,
+    "easing": "Ease Out Quad",
+    "start": "Тире",
+    "end": "Точка",
+    "exit": "Ромб",
+    "background": "Капсула",
+    "morph": "Material Morph",
+    "addMotion": "Rise",
+    "deleteMotion": "Morph",
+    "addTime": 160,
+    "deleteTime": 460,
+    "distance": 25,
+    "rotation": 0,
+    "bgMotion": "Pulse",
+    "glow": 0,
+    "outline": 0,
+    "ratio": 100,
+    "morphAt": 42,
+    "stagger": 65,
+    "bulk": "Cascade",
+    "reduced": false,
+    "reflow": true,
+    "variation": 0,
+    "pillGradient": true,
+    "pillTime": 130,
+    "pillStep": 22,
+    "pillA": "#794ead",
+    "pillB": "#303e78",
+    "pillC": "#a44876",
+    "wallpaper": "Nebula",
+    "paletteSync": false,
+    "tileColor": "#b591eb",
+    "tileAlt": "#514680",
+    "tileShape": "Из пресета",
+    "tileScale": 100,
+    "tileAlpha": 85,
+    "tileStroke": 1,
+    "errorMotion": "Короткая дрожь",
+    "waitMotion": "Сканирующий блик",
+    "emptyMotion": "Лёгкий толчок",
+    "x1": 0.2,
+    "y1": 0.8,
+    "x2": 0.2,
+    "y2": 1,
+    "useTimeline": false,
+    "avatarSize": 45,
+    "showPlaceholder": true,
+    "icon": "◇"
+  },
+  "layers": {
+    "Avatar": {
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "scale": 100,
+      "opacity": 100,
+      "order": 0
+    },
+    "Password Background": {
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "scale": 100,
+      "opacity": 100,
+      "order": 1
+    },
+    "Lock Icon": {
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "scale": 100,
+      "opacity": 100,
+      "order": 2
+    },
+    "Password Input": {
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "scale": 100,
+      "opacity": 100,
+      "order": 3
+    },
+    "Submit Button": {
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "scale": 100,
+      "opacity": 100,
+      "order": 4
+    },
+    "Hint Text": {
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "scale": 100,
+      "opacity": 100,
+      "order": 5
+    },
+    "Notifications Indicator": {
+      "visible": false,
+      "x": 0,
+      "y": 0,
+      "scale": 100,
+      "opacity": 100,
+      "order": 6
+    }
+  },
+  "timelines": {
+    "Ввод": [
+      {
+        "at": 0,
+        "shape": "Тире",
+        "x": 0,
+        "y": 25,
+        "scale": 110,
+        "opacity": 25,
+        "rotate": -10
+      },
+      {
+        "at": 55,
+        "shape": "Ромб",
+        "x": 0,
+        "y": 0,
+        "scale": 125,
+        "opacity": 100,
+        "rotate": 0
+      },
+      {
+        "at": 100,
+        "shape": "Точка",
+        "x": 0,
+        "y": 0,
+        "scale": 100,
+        "opacity": 100,
+        "rotate": 0
+      }
+    ],
+    "Удаление": [
+      {
+        "at": 0,
+        "shape": "Точка",
+        "x": 0,
+        "y": 0,
+        "scale": 100,
+        "opacity": 100,
+        "rotate": 0
+      },
+      {
+        "at": 55,
+        "shape": "Ромб",
+        "x": 0,
+        "y": -8,
+        "scale": 115,
+        "opacity": 80,
+        "rotate": 15
+      },
+      {
+        "at": 100,
+        "shape": "Ромб",
+        "x": 0,
+        "y": -28,
+        "scale": 45,
+        "opacity": 0,
+        "rotate": 30
+      }
+    ]
+  }
+}

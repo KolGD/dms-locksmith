@@ -1,0 +1,983 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Locksmith preset v1",
+  "type": "object",
+  "required": [
+    "version",
+    "appearance",
+    "layers",
+    "timelines"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "appearance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "style": {
+          "type": "string",
+          "enum": [
+            "Classic Pill",
+            "Floating Glass",
+            "Ultra Minimal",
+            "Circular",
+            "Terminal",
+            "Segmented",
+            "Adwaita",
+            "Brutalist",
+            "Aurora",
+            "Split Capsule",
+            "Fragments",
+            "Outline",
+            "Neumorphism",
+            "Sci-Fi HUD",
+            "Obsidian",
+            "Waveform",
+            "Floating Orbs",
+            "Portrait",
+            "Graphite Underline",
+            "Frost Frame",
+            "Carbon Rail",
+            "Bento Lock",
+            "Solar Dial",
+            "Paper Key",
+            "Amber CRT",
+            "Porcelain",
+            "Redline",
+            "Velvet Ribbon",
+            "Prism",
+            "Copper Relay",
+            "Ice Shards",
+            "Signal Tape",
+            "Keyhole",
+            "Pearl Stack"
+          ]
+        },
+        "width": {
+          "type": "number",
+          "minimum": 145,
+          "maximum": 430
+        },
+        "height": {
+          "type": "number",
+          "minimum": 30,
+          "maximum": 82
+        },
+        "radius": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 50
+        },
+        "alpha": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "gap": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 16
+        },
+        "size": {
+          "type": "number",
+          "minimum": 6,
+          "maximum": 24
+        },
+        "stroke": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "ink": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "line": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "idle": {
+          "type": "string",
+          "enum": [
+            "Часы",
+            "Иконка",
+            "Текст",
+            "Пусто"
+          ]
+        },
+        "trigger": {
+          "type": "string",
+          "enum": [
+            "Enter",
+            "Любая клавиша",
+            "Клик",
+            "Всегда видно",
+            "Часы → поле",
+            "Замок → поле"
+          ]
+        },
+        "openMotion": {
+          "type": "string",
+          "enum": [
+            "GNOME Window",
+            "GNOME Dialog",
+            "Fade",
+            "Slide Up",
+            "Slide Down",
+            "Slide Left",
+            "Slide Right",
+            "Zoom",
+            "Zoom Out",
+            "Flip X",
+            "Flip Y",
+            "Spring",
+            "Morph",
+            "Collapse",
+            "Expand X",
+            "Curtain",
+            "Spiral",
+            "Swing",
+            "Drift",
+            "Bounce",
+            "Stretch",
+            "Elastic",
+            "Blur",
+            "Dissolve",
+            "Glitch",
+            "Flash",
+            "Ripple"
+          ]
+        },
+        "closeMotion": {
+          "type": "string",
+          "enum": [
+            "GNOME Window",
+            "GNOME Dialog",
+            "Fade",
+            "Slide Up",
+            "Slide Down",
+            "Slide Left",
+            "Slide Right",
+            "Zoom",
+            "Zoom Out",
+            "Flip X",
+            "Flip Y",
+            "Spring",
+            "Morph",
+            "Collapse",
+            "Expand X",
+            "Curtain",
+            "Spiral",
+            "Swing",
+            "Drift",
+            "Bounce",
+            "Stretch",
+            "Elastic",
+            "Blur",
+            "Dissolve",
+            "Glitch",
+            "Flash",
+            "Ripple"
+          ]
+        },
+        "openTime": {
+          "type": "number",
+          "minimum": 80,
+          "maximum": 1500
+        },
+        "closeTime": {
+          "type": "number",
+          "minimum": 80,
+          "maximum": 1500
+        },
+        "autoHide": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 15
+        },
+        "easing": {
+          "type": "string",
+          "enum": [
+            "Linear",
+            "Ease Out Quad",
+            "Ease In Out",
+            "Overshoot",
+            "Custom Bézier"
+          ]
+        },
+        "start": {
+          "type": "string",
+          "enum": [
+            "Точка",
+            "Тире",
+            "Ромб",
+            "Квадрат",
+            "Кольцо",
+            "Звезда",
+            "Крест",
+            "Полоса",
+            "Шестиугольник",
+            "Астериск"
+          ]
+        },
+        "end": {
+          "type": "string",
+          "enum": [
+            "Точка",
+            "Тире",
+            "Ромб",
+            "Квадрат",
+            "Кольцо",
+            "Звезда",
+            "Крест",
+            "Полоса",
+            "Шестиугольник",
+            "Астериск"
+          ]
+        },
+        "exit": {
+          "type": "string",
+          "enum": [
+            "Точка",
+            "Тире",
+            "Ромб",
+            "Квадрат",
+            "Кольцо",
+            "Звезда",
+            "Крест",
+            "Полоса",
+            "Шестиугольник",
+            "Астериск"
+          ]
+        },
+        "background": {
+          "type": "string",
+          "enum": [
+            "Без подложки",
+            "Капсула",
+            "Обводка",
+            "Стекло",
+            "Градиент",
+            "Свечение",
+            "Импульс",
+            "Плашка",
+            "Ромб",
+            "Матовый"
+          ]
+        },
+        "morph": {
+          "type": "string",
+          "enum": [
+            "Soft Morph",
+            "Crystal",
+            "Liquid",
+            "Material Morph",
+            "Pulse",
+            "Origami",
+            "Digital",
+            "Прямой"
+          ]
+        },
+        "addMotion": {
+          "type": "string",
+          "enum": [
+            "Rise",
+            "Drop",
+            "Pop",
+            "Fade",
+            "Ripple",
+            "Slide",
+            "Spring",
+            "Spin",
+            "Stamp",
+            "Glitch"
+          ]
+        },
+        "deleteMotion": {
+          "type": "string",
+          "enum": [
+            "Morph",
+            "Shrink",
+            "Reverse Pop",
+            "Fade",
+            "Drop",
+            "Rise",
+            "Dissolve",
+            "Elastic",
+            "Particle Burst",
+            "Glitch",
+            "Схлопывание",
+            "Отлёт назад",
+            "Мягкое размытие",
+            "Обратный ввод"
+          ]
+        },
+        "addTime": {
+          "type": "number",
+          "minimum": 40,
+          "maximum": 1500
+        },
+        "deleteTime": {
+          "type": "number",
+          "minimum": 80,
+          "maximum": 1500
+        },
+        "distance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 55
+        },
+        "rotation": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "bgMotion": {
+          "type": "string",
+          "enum": [
+            "Static",
+            "Pulse",
+            "Ripple",
+            "Fade",
+            "Counter"
+          ]
+        },
+        "glow": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 12
+        },
+        "outline": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "ratio": {
+          "type": "number",
+          "minimum": 45,
+          "maximum": 150
+        },
+        "morphAt": {
+          "type": "number",
+          "minimum": 10,
+          "maximum": 90
+        },
+        "stagger": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 160
+        },
+        "bulk": {
+          "type": "string",
+          "enum": [
+            "Cascade",
+            "Reverse Cascade",
+            "Implosion",
+            "Explosion",
+            "Domino",
+            "Wave",
+            "Black Hole",
+            "Simultaneous"
+          ]
+        },
+        "reduced": {
+          "type": "boolean"
+        },
+        "reflow": {
+          "type": "boolean"
+        },
+        "variation": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "pillGradient": {
+          "type": "boolean"
+        },
+        "pillTime": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 400
+        },
+        "pillStep": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 50
+        },
+        "pillA": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "pillB": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "pillC": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "wallpaper": {
+          "type": "string",
+          "enum": [
+            "Nebula",
+            "Forest",
+            "Ember",
+            "Glacier"
+          ]
+        },
+        "paletteSync": {
+          "type": "boolean"
+        },
+        "tileColor": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "tileAlt": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "tileShape": {
+          "type": "string",
+          "enum": [
+            "Из пресета",
+            "Круг",
+            "Квадрат",
+            "Ромб",
+            "Овал"
+          ]
+        },
+        "tileScale": {
+          "type": "number",
+          "minimum": 45,
+          "maximum": 145
+        },
+        "tileAlpha": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "tileStroke": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "errorMotion": {
+          "type": "string",
+          "enum": [
+            "Короткая дрожь",
+            "Красный импульс",
+            "Двойной сдвиг"
+          ]
+        },
+        "waitMotion": {
+          "type": "string",
+          "enum": [
+            "Сканирующий блик",
+            "Мягкое дыхание",
+            "Бегущая точка"
+          ]
+        },
+        "emptyMotion": {
+          "type": "string",
+          "enum": [
+            "Лёгкий толчок",
+            "Вспышка рамки",
+            "Пружина",
+            "Без эффекта"
+          ]
+        },
+        "x1": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "y1": {
+          "type": "number",
+          "minimum": -0.5,
+          "maximum": 1.5
+        },
+        "x2": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "y2": {
+          "type": "number",
+          "minimum": -0.5,
+          "maximum": 1.5
+        },
+        "useTimeline": {
+          "type": "boolean"
+        },
+        "avatarSize": {
+          "type": "number",
+          "minimum": 16,
+          "maximum": 120
+        },
+        "showPlaceholder": {
+          "type": "boolean"
+        },
+        "icon": {
+          "type": "string",
+          "maxLength": 8
+        }
+      }
+    },
+    "layers": {
+      "type": "object",
+      "required": [
+        "Avatar",
+        "Password Background",
+        "Lock Icon",
+        "Password Input",
+        "Submit Button",
+        "Hint Text",
+        "Notifications Indicator"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "Avatar": {
+          "type": "object",
+          "required": [
+            "visible",
+            "x",
+            "y",
+            "scale",
+            "opacity",
+            "order"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "visible": {
+              "type": "boolean"
+            },
+            "x": {
+              "type": "number",
+              "minimum": -100,
+              "maximum": 100
+            },
+            "y": {
+              "type": "number",
+              "minimum": -85,
+              "maximum": 85
+            },
+            "scale": {
+              "type": "number",
+              "minimum": 45,
+              "maximum": 165
+            },
+            "opacity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "order": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 12
+            }
+          }
+        },
+        "Password Background": {
+          "type": "object",
+          "required": [
+            "visible",
+            "x",
+            "y",
+            "scale",
+            "opacity",
+            "order"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "visible": {
+              "type": "boolean"
+            },
+            "x": {
+              "type": "number",
+              "minimum": -100,
+              "maximum": 100
+            },
+            "y": {
+              "type": "number",
+              "minimum": -85,
+              "maximum": 85
+            },
+            "scale": {
+              "type": "number",
+              "minimum": 45,
+              "maximum": 165
+            },
+            "opacity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "order": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 12
+            }
+          }
+        },
+        "Lock Icon": {
+          "type": "object",
+          "required": [
+            "visible",
+            "x",
+            "y",
+            "scale",
+            "opacity",
+            "order"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "visible": {
+              "type": "boolean"
+            },
+            "x": {
+              "type": "number",
+              "minimum": -100,
+              "maximum": 100
+            },
+            "y": {
+              "type": "number",
+              "minimum": -85,
+              "maximum": 85
+            },
+            "scale": {
+              "type": "number",
+              "minimum": 45,
+              "maximum": 165
+            },
+            "opacity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "order": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 12
+            }
+          }
+        },
+        "Password Input": {
+          "type": "object",
+          "required": [
+            "visible",
+            "x",
+            "y",
+            "scale",
+            "opacity",
+            "order"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "visible": {
+              "type": "boolean"
+            },
+            "x": {
+              "type": "number",
+              "minimum": -100,
+              "maximum": 100
+            },
+            "y": {
+              "type": "number",
+              "minimum": -85,
+              "maximum": 85
+            },
+            "scale": {
+              "type": "number",
+              "minimum": 45,
+              "maximum": 165
+            },
+            "opacity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "order": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 12
+            }
+          }
+        },
+        "Submit Button": {
+          "type": "object",
+          "required": [
+            "visible",
+            "x",
+            "y",
+            "scale",
+            "opacity",
+            "order"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "visible": {
+              "type": "boolean"
+            },
+            "x": {
+              "type": "number",
+              "minimum": -100,
+              "maximum": 100
+            },
+            "y": {
+              "type": "number",
+              "minimum": -85,
+              "maximum": 85
+            },
+            "scale": {
+              "type": "number",
+              "minimum": 45,
+              "maximum": 165
+            },
+            "opacity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "order": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 12
+            }
+          }
+        },
+        "Hint Text": {
+          "type": "object",
+          "required": [
+            "visible",
+            "x",
+            "y",
+            "scale",
+            "opacity",
+            "order"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "visible": {
+              "type": "boolean"
+            },
+            "x": {
+              "type": "number",
+              "minimum": -100,
+              "maximum": 100
+            },
+            "y": {
+              "type": "number",
+              "minimum": -85,
+              "maximum": 85
+            },
+            "scale": {
+              "type": "number",
+              "minimum": 45,
+              "maximum": 165
+            },
+            "opacity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "order": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 12
+            }
+          }
+        },
+        "Notifications Indicator": {
+          "type": "object",
+          "required": [
+            "visible",
+            "x",
+            "y",
+            "scale",
+            "opacity",
+            "order"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "visible": {
+              "type": "boolean"
+            },
+            "x": {
+              "type": "number",
+              "minimum": -100,
+              "maximum": 100
+            },
+            "y": {
+              "type": "number",
+              "minimum": -85,
+              "maximum": 85
+            },
+            "scale": {
+              "type": "number",
+              "minimum": 45,
+              "maximum": 165
+            },
+            "opacity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "order": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 12
+            }
+          }
+        }
+      }
+    },
+    "timelines": {
+      "type": "object",
+      "required": [
+        "Ввод",
+        "Удаление"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "Ввод": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "required": [
+              "at",
+              "shape",
+              "x",
+              "y",
+              "scale",
+              "opacity",
+              "rotate"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "at": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "shape": {
+                "type": "string",
+                "enum": [
+                  "Точка",
+                  "Тире",
+                  "Ромб",
+                  "Квадрат",
+                  "Кольцо",
+                  "Звезда",
+                  "Крест",
+                  "Полоса",
+                  "Шестиугольник",
+                  "Астериск"
+                ]
+              },
+              "x": {
+                "type": "number",
+                "minimum": -70,
+                "maximum": 70
+              },
+              "y": {
+                "type": "number",
+                "minimum": -70,
+                "maximum": 70
+              },
+              "scale": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200
+              },
+              "opacity": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "rotate": {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180
+              }
+            }
+          }
+        },
+        "Удаление": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "required": [
+              "at",
+              "shape",
+              "x",
+              "y",
+              "scale",
+              "opacity",
+              "rotate"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "at": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "shape": {
+                "type": "string",
+                "enum": [
+                  "Точка",
+                  "Тире",
+                  "Ромб",
+                  "Квадрат",
+                  "Кольцо",
+                  "Звезда",
+                  "Крест",
+                  "Полоса",
+                  "Шестиугольник",
+                  "Астериск"
+                ]
+              },
+              "x": {
+                "type": "number",
+                "minimum": -70,
+                "maximum": 70
+              },
+              "y": {
+                "type": "number",
+                "minimum": -70,
+                "maximum": 70
+              },
+              "scale": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200
+              },
+              "opacity": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "rotate": {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
